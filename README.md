@@ -17,8 +17,8 @@ Dilengkapi **Sistem Login Admin** untuk menambah jurnal baru, menggeser slider p
 
 ## 🔐 Akun Login Admin Default
 
-* **Username:** `ahmad`
-* **Password:** `admin123`
+* **Username:** `====`
+* **Password:** `=====`
 
 > **Catatan Keamanan:**
 > * Pengunjung biasa (tanpa login) hanya bisa melihat grafik, statistik H-Index/i10-Index, tabel jurnal, Kanban, dan Roadmap (**Mode Publik / Read-Only**).
