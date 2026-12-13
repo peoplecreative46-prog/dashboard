@@ -66,6 +66,10 @@
     input[type="range"] {
       accent-color: #6366f1;
     }
+    /* Menyembunyikan elemen khusus Admin secara penuh dari pengunjung */
+    .admin-hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-[#0b1120] dark:text-slate-100 selection:bg-indigo-500 selection:text-white">
@@ -104,11 +108,11 @@
           </div>
         </div>
 
-        <!-- Right Controls: Sync Badge, External Links, Theme, Cloud, Login -->
+        <!-- Right Controls: Sync Badge (Admin), External Links, Theme (Admin), Cloud (Admin), Login -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Sync Status Indicator -->
+          <!-- Sync Status Indicator (Khusus Admin) -->
           <button onclick="openSettingsModal()" id="syncStatusBtn" title="Klik untuk konfigurasi Google Sheets API"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700">
+            class="admin-only admin-hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="syncLabel">Mode Lokal</span>
           </button>
@@ -120,16 +124,16 @@
             <span class="hidden sm:inline">Scholar</span>
           </a>
 
-          <!-- Theme Toggle -->
-          <button onclick="toggleTheme()" title="Ganti Tema Gelap / Terang"
-            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+          <!-- Theme Toggle (Khusus Admin) -->
+          <button id="btnThemeToggle" onclick="toggleTheme()" title="Ganti Tema Gelap / Terang"
+            class="admin-only admin-hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
             <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
           </button>
 
-          <!-- Cloud & Settings Button -->
-          <button onclick="openSettingsModal()" title="Pengaturan Google Sheets & Backup"
-            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+          <!-- Cloud & Settings Button (Khusus Admin) -->
+          <button id="btnSettings" onclick="openSettingsModal()" title="Pengaturan Google Sheets & Backup"
+            class="admin-only admin-hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="settings" class="w-4 h-4"></i>
           </button>
 
@@ -169,9 +173,9 @@
           </button>
         </nav>
 
-        <!-- Admin Quick Add Bar -->
-        <div class="flex items-center gap-2 shrink-0">
-          <button onclick="requireAdmin(() => openJournalModal())"
+        <!-- Admin Quick Add Bar (Khusus Admin) -->
+        <div class="admin-only admin-hidden flex items-center gap-2 shrink-0">
+          <button onclick="openJournalModal()"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-600/20 transition whitespace-nowrap">
             <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
             <span>+ Jurnal / Naskah</span>
@@ -186,7 +190,7 @@
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
-        <span><strong>Mode Admin Aktif:</strong> Anda dapat menambah jurnal baru, menggeser slider progres langsung, menambah sitasi (+1), dan mengelola Planning Goal.</span>
+        <span><strong>Mode Admin Aktif:</strong> Anda dapat menambah jurnal baru, menggeser slider progres langsung, menambah sitasi (+1), mengubah tema, dan mengelola Database & Planning Goal.</span>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="openGoalModal()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 font-bold transition">+ Target Goal</button>
@@ -360,9 +364,9 @@
                 <i data-lucide="flame" class="w-4 h-4 text-orange-500"></i>
                 Naskah Aktif & Progres Saat Ini
               </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Pantau deadline dan update persentase progres cepat</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pantau deadline dan persentase progres naskah aktif</p>
             </div>
-            <button onclick="requireAdmin(() => openJournalModal())" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/25 transition">
+            <button onclick="openJournalModal()" class="admin-only admin-hidden px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/25 transition">
               + Draft Baru
             </button>
           </div>
@@ -380,7 +384,7 @@
               <p class="text-xs text-slate-500 dark:text-slate-400">Target strategis pengembangan reputasi akademik</p>
             </div>
             <button onclick="switchTab('goals')" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
-              Kelola Goal →
+              Lihat Goal →
             </button>
           </div>
           <div id="goalsOverviewPreview" class="space-y-2.5"></div>
@@ -456,7 +460,7 @@
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
               <span>Unduh CSV</span>
             </button>
-            <button onclick="requireAdmin(() => openJournalModal())" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition">
+            <button onclick="openJournalModal()" class="admin-only admin-hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Tambah Data Jurnal</span>
             </button>
@@ -477,7 +481,7 @@
                 <th class="py-3.5 px-3 whitespace-nowrap">Status</th>
                 <th class="py-3.5 px-4 min-w-[165px]">Progres & Deadline</th>
                 <th class="py-3.5 px-3 text-center whitespace-nowrap">Sitasi</th>
-                <th id="thAdminActions" class="py-3.5 px-4 text-right whitespace-nowrap">Aksi</th>
+                <th id="thAdminActions" class="admin-only admin-hidden py-3.5 px-4 text-right whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody id="journalTableBody" class="divide-y divide-slate-200/70 dark:divide-slate-800/80 text-xs sm:text-sm"></tbody>
@@ -494,10 +498,10 @@
             <i data-lucide="kanban" class="w-5 h-5 text-indigo-500"></i>
             Pipeline & Papan Kanban Progres Naskah
           </h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Visualisasi alur kerja dari ide perencanaan hingga terbit (Published). Login Admin untuk menggeser tahapan secara instan.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Visualisasi alur kerja dari ide perencanaan hingga terbit (Published).</p>
         </div>
-        <button onclick="requireAdmin(() => openJournalModal(null, 'Drafting'))"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+        <button onclick="openJournalModal(null, 'Drafting')"
+          class="admin-only admin-hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Tambah Naskah ke Pipeline</span>
         </button>
@@ -516,8 +520,8 @@
           </h2>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Rencana aksi kuartalan, target submit Scopus/SINTA 1, dan peningkatan H-Index.</p>
         </div>
-        <button onclick="requireAdmin(() => openGoalModal())"
-          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+        <button onclick="openGoalModal()"
+          class="admin-only admin-hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>Tambah Target Baru</span>
         </button>
@@ -533,7 +537,8 @@
     <div>
       <strong id="footerIdentity" class="text-slate-700 dark:text-slate-200">AHMAD • IAIN PAREPARE</strong> — Sistem Monitoring Publikasi Ilmiah & Planning Goal
     </div>
-    <div class="flex items-center gap-3">
+    <!-- Menu Database Footer (Khusus Admin) -->
+    <div id="footerDbMenu" class="admin-only admin-hidden flex items-center gap-3">
       <span>Database: Google Sheets + Local Cache</span>
       <span>•</span>
       <button onclick="openSettingsModal()" class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">Konfigurasi API</button>
@@ -550,7 +555,7 @@
           </div>
           <div>
             <h3 class="text-base font-bold text-slate-900 dark:text-white">Login Admin Dashboard</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Masuk untuk menambah, mengubah, atau menghapus data</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Masuk untuk mengelola data, tampilan, dan database</p>
           </div>
         </div>
         <button onclick="closeModal('modalLogin')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
@@ -576,7 +581,7 @@
         </div>
         <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium"></div>
         <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-          <strong>Info Keamanan:</strong> Jika URL Google Apps Script sudah terhubung, autentikasi diverifikasi langsung oleh server Google Sheets Anda.
+          <strong>Info Akses:</strong> Hanya Admin yang memiliki izin untuk mengubah tampilan, mengatur database, serta menambah atau mengubah data publikasi.
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modalLogin')"
@@ -593,7 +598,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: ADD / EDIT JOURNAL ==================== -->
+  <!-- ==================== MODAL 2: ADD / EDIT JOURNAL (ADMIN ONLY) ==================== -->
   <div id="modalJournal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-8 animate-enter">
       <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -738,7 +743,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: ADD / EDIT PLANNING GOAL ==================== -->
+  <!-- ==================== MODAL 3: ADD / EDIT PLANNING GOAL (ADMIN ONLY) ==================== -->
   <div id="modalGoal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
     <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-enter">
       <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -807,7 +812,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: PENGATURAN CLOUD GOOGLE SHEETS & PROFIL ==================== -->
+  <!-- ==================== MODAL 4: PENGATURAN CLOUD GOOGLE SHEETS & PROFIL (ADMIN ONLY) ==================== -->
   <div id="modalSettings" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-8 animate-enter">
       <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -846,7 +851,7 @@
               <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i>
               <span>Simpan URL & Tarik Data Sheets</span>
             </button>
-            <button onclick="requireAdmin(() => pushAllToGoogleSheets())"
+            <button onclick="pushAllToGoogleSheets()"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
               <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
               <span>Upload Seluruh Data Saat Ini ke Google Sheets</span>
@@ -886,7 +891,7 @@
               <input id="profTargetH" type="number" min="1" max="100" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
             </div>
           </div>
-          <button onclick="requireAdmin(() => saveProfileSettings())"
+          <button onclick="saveProfileSettings()"
             class="px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white transition">
             Simpan Profil Header
           </button>
@@ -908,7 +913,7 @@
               <input id="newAdminPass" type="password" placeholder="Minimal 4 karakter" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
             </div>
           </div>
-          <button onclick="requireAdmin(() => updateAdminCredentials())"
+          <button onclick="updateAdminCredentials()"
             class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
             Perbarui Password Admin
           </button>
@@ -931,7 +936,7 @@
               <span>Import File JSON</span>
               <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
             </label>
-            <button onclick="requireAdmin(() => resetToInitialExcelData())"
+            <button onclick="resetToInitialExcelData()"
               class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 border border-rose-300 dark:border-rose-500/40 hover:bg-rose-500/10 transition">
               Reset ke Data Awal Excel (54 Jurnal)
             </button>
@@ -2024,7 +2029,6 @@
       const i10Index = citations.filter(c => c >= 10).length;
       const maxCit = citations.length > 0 ? citations[0] : 0;
 
-      // Calculate needed citations for next H-index (hIndex + 1)
       const nextH = hIndex + 1;
       let neededForNextH = 0;
       for (let i = 0; i < nextH; i++) {
@@ -2078,6 +2082,7 @@
     }
 
     function toggleTheme() {
+      if (!state.isAdmin) return;
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
       renderCharts();
@@ -2183,7 +2188,7 @@
         renderAll();
         updateSyncUI('connected', data.isEmpty ? 'Sheets Kosong (Siap Upload)' : 'Google Sheets Aktif');
 
-        if (showNotification) {
+        if (showNotification && state.isAdmin) {
           if (data.isEmpty) {
             showToast('Terhubung! Google Sheets masih kosong — klik "Upload Seluruh Data Saat Ini" untuk mengisi otomatis.', 'info');
           } else {
@@ -2193,17 +2198,17 @@
       } catch (err) {
         console.error('Cloud fetch error:', err);
         updateSyncUI('error', 'Offline / Cek URL');
-        if (showNotification) {
+        if (showNotification && state.isAdmin) {
           showToast('Gagal menghubungi Google Sheets: Pastikan akses Web App diset "Anyone".', 'error');
         }
       }
     }
 
     async function postToCloud(action, payload = {}) {
+      if (!state.isAdmin) throw new Error('Akses ditolak: hanya Admin yang dapat menyimpan data.');
       if (!state.gasUrl) return { ok: true, localOnly: true };
       updateSyncUI('syncing', 'Menyimpan...');
       try {
-        // Menggunakan text/plain agar bebas blokir CORS preflight pada GitHub Pages -> Google Apps Script
         const res = await fetch(state.gasUrl, {
           method: 'POST',
           redirect: 'follow',
@@ -2228,6 +2233,7 @@
     }
 
     async function saveGasUrlAndTest() {
+      if (!state.isAdmin) return;
       const url = document.getElementById('inputGasUrl').value.trim();
       if (!url) {
         showToast('Masukkan URL Web App Google Apps Script terlebih dahulu.', 'warning');
@@ -2239,6 +2245,7 @@
     }
 
     function disconnectGasUrl() {
+      if (!state.isAdmin) return;
       state.gasUrl = '';
       localStorage.removeItem(STORAGE_KEYS.GAS_URL);
       document.getElementById('inputGasUrl').value = '';
@@ -2247,6 +2254,7 @@
     }
 
     async function pushAllToGoogleSheets() {
+      if (!state.isAdmin) return;
       if (!state.gasUrl) {
         const inputVal = document.getElementById('inputGasUrl').value.trim();
         if (!inputVal) {
@@ -2271,10 +2279,13 @@
     // ==================== AUTHENTICATION ====================
     function handleAuthButtonClick() {
       if (state.isAdmin) {
-        if (confirm('Keluar dari Mode Admin dan kembali ke Mode Publik (Lihat Saja)?')) {
+        if (confirm('Keluar dari Mode Admin dan kembali ke Mode Pengunjung (Lihat Saja)?')) {
           state.isAdmin = false;
           state.adminAuth = { username: '', password: '' };
           sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+          closeModal('modalSettings');
+          closeModal('modalJournal');
+          closeModal('modalGoal');
           updateAuthUI();
           renderAll();
           showToast('Anda telah keluar dari Mode Admin.', 'info');
@@ -2319,7 +2330,6 @@
 
       try {
         if (state.gasUrl) {
-          // Verifikasi langsung ke Server Google Apps Script
           const res = await fetch(state.gasUrl, {
             method: 'POST',
             redirect: 'follow',
@@ -2332,7 +2342,6 @@
           const data = await res.json();
           if (!data.ok) throw new Error(data.error || 'Username atau Password salah!');
         } else {
-          // Verifikasi menggunakan SHA-256 Hash Lokal
           const targetHash = localStorage.getItem(STORAGE_KEYS.LOCAL_HASH) || DEFAULT_LOCAL_AUTH_HASH;
           const candidateHash = await sha256Hex(`${username.toLowerCase()}:${password}`);
           if (candidateHash !== targetHash) {
@@ -2365,6 +2374,12 @@
     function updateAuthUI() {
       const btn = document.getElementById('btnAuthAction');
       const banner = document.getElementById('adminBanner');
+
+      // Tampilkan atau sembunyikan seluruh elemen khusus Admin (Database, Tema, Tombol Tambah/Edit)
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('admin-hidden', !state.isAdmin);
+      });
+
       if (state.isAdmin) {
         btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition bg-emerald-600 hover:bg-rose-600 text-white';
         btn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Admin Aktif (Logout)</span>`;
@@ -2378,6 +2393,7 @@
     }
 
     async function updateAdminCredentials() {
+      if (!state.isAdmin) return;
       const newUser = document.getElementById('newAdminUser').value.trim();
       const newPass = document.getElementById('newAdminPass').value;
       if (!newUser || newPass.length < 4) {
@@ -2431,6 +2447,7 @@
     }
 
     function openSettingsModal() {
+      if (!state.isAdmin) return;
       document.getElementById('inputGasUrl').value = state.gasUrl || '';
       document.getElementById('profNama').value = state.profile.nama || '';
       document.getElementById('profAfiliasi').value = state.profile.afiliasi || '';
@@ -2540,7 +2557,7 @@
       if (activeList.length === 0) {
         activePreviewEl.innerHTML = `
           <div class="p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">
-            Seluruh naskah tercatat sudah Published! Klik <strong>+ Draft Baru</strong> untuk memulai target publikasi berikutnya.
+            Seluruh naskah tercatat sudah Published!${state.isAdmin ? ' Klik <strong>+ Draft Baru</strong> untuk memulai target publikasi berikutnya.' : ''}
           </div>
         `;
       } else {
@@ -2833,7 +2850,7 @@
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8" class="py-10 text-center text-slate-500 dark:text-slate-400">
+            <td colspan="${state.isAdmin ? 8 : 7}" class="py-10 text-center text-slate-500 dark:text-slate-400">
               Tidak ada data jurnal yang cocok dengan pencarian/filter saat ini.
             </td>
           </tr>
@@ -2899,8 +2916,8 @@
                 ${state.isAdmin ? `<button onclick="quickAdjustCitation('${escapeHtml(item.id)}', 1)" class="w-6 h-6 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/30 font-bold text-xs">+</button>` : ''}
               </div>
             </td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              ${state.isAdmin ? `
+            ${state.isAdmin ? `
+              <td class="py-3.5 px-4 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1">
                   <button onclick="openJournalModal('${escapeHtml(item.id)}')" title="Edit Detail"
                     class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 transition">
@@ -2911,14 +2928,8 @@
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                   </button>
                 </div>
-              ` : `
-                <button onclick="requireAdmin(() => openJournalModal('${escapeHtml(item.id)}'))" title="Login Admin untuk Mengedit"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-indigo-500 hover:border-indigo-400 transition">
-                  <i data-lucide="lock" class="w-3 h-3"></i>
-                  <span>Edit</span>
-                </button>
-              `}
-            </td>
+              </td>
+            ` : ''}
           </tr>
         `;
       }).join('');
@@ -2992,7 +3003,7 @@
       if (state.goals.length === 0) {
         grid.innerHTML = `
           <div class="md:col-span-2 p-10 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-sm text-slate-500">
-            Belum ada target Planning Goal. Klik <strong>Tambah Target Baru</strong> untuk membuat roadmap publikasi Anda.
+            Belum ada target Planning Goal.${state.isAdmin ? ' Klik <strong>Tambah Target Baru</strong> untuk membuat roadmap publikasi Anda.' : ''}
           </div>
         `;
         return;
@@ -3073,8 +3084,9 @@
       lucide.createIcons();
     }
 
-    // ==================== CRUD ACTIONS (JOURNALS & GOALS) ====================
+    // ==================== CRUD ACTIONS (JOURNALS & GOALS — ADMIN ONLY) ====================
     function openJournalModal(editId = null, defaultStatus = 'Drafting') {
+      if (!state.isAdmin) return;
       const isEdit = Boolean(editId);
       const item = isEdit ? state.journals.find(j => j.id === editId) : null;
 
@@ -3111,6 +3123,7 @@
     }
 
     function handleStatusAutoProgress() {
+      if (!state.isAdmin) return;
       const st = document.getElementById('jFormStatus').value;
       const slider = document.getElementById('jFormProgres');
       const label = document.getElementById('jFormProgresLabel');
@@ -3131,6 +3144,7 @@
 
     async function saveJournalForm(e) {
       e.preventDefault();
+      if (!state.isAdmin) return;
       const existingId = document.getElementById('jFormId').value;
       const id = existingId || ('JRN-' + Date.now().toString().slice(-6));
 
@@ -3243,8 +3257,9 @@
       }
     }
 
-    // ==================== GOALS CRUD ====================
+    // ==================== GOALS CRUD (ADMIN ONLY) ====================
     function openGoalModal(editId = null) {
+      if (!state.isAdmin) return;
       const item = editId ? state.goals.find(g => g.id === editId) : null;
       document.getElementById('modalGoalTitle').textContent = item ? 'Edit Target Planning Goal' : 'Tambah Target Planning Goal';
       document.getElementById('gFormId').value = item ? item.id : '';
@@ -3260,6 +3275,7 @@
     }
 
     function handleGoalStatusChange() {
+      if (!state.isAdmin) return;
       const st = document.getElementById('gFormStatus').value;
       const slider = document.getElementById('gFormProgres');
       const label = document.getElementById('gFormProgresLabel');
@@ -3270,6 +3286,7 @@
 
     async function saveGoalForm(e) {
       e.preventDefault();
+      if (!state.isAdmin) return;
       const existingId = document.getElementById('gFormId').value;
       const id = existingId || ('GOAL-' + Date.now().toString().slice(-5));
       const item = {
@@ -3346,6 +3363,7 @@
 
     // ==================== PROFILE & BACKUP ====================
     async function saveProfileSettings() {
+      if (!state.isAdmin) return;
       state.profile = {
         ...state.profile,
         nama: document.getElementById('profNama').value.trim() || 'AHMAD',
@@ -3382,6 +3400,7 @@
     }
 
     function downloadBackupJSON() {
+      if (!state.isAdmin) return;
       const payload = {
         exportedAt: new Date().toISOString(),
         profile: state.profile,
@@ -3397,31 +3416,34 @@
     }
 
     function importBackupJSON(event) {
+      if (!state.isAdmin) {
+        event.target.value = '';
+        return;
+      }
       const file = event.target.files[0];
       if (!file) return;
-      requireAdmin(() => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          try {
-            const parsed = JSON.parse(e.target.result);
-            if (!Array.isArray(parsed.journals)) throw new Error('Format file JSON tidak valid.');
-            state.journals = parsed.journals;
-            if (Array.isArray(parsed.goals)) state.goals = parsed.goals;
-            if (parsed.profile) state.profile = { ...state.profile, ...parsed.profile };
-            persistLocalState();
-            populateFilterOptions();
-            renderAll();
-            showToast(`Berhasil memulihkan ${state.journals.length} data jurnal dari file JSON!`, 'success');
-          } catch (err) {
-            showToast('Gagal membaca file JSON: ' + err.message, 'error');
-          }
-        };
-        reader.readAsText(file);
-      });
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.journals)) throw new Error('Format file JSON tidak valid.');
+          state.journals = parsed.journals;
+          if (Array.isArray(parsed.goals)) state.goals = parsed.goals;
+          if (parsed.profile) state.profile = { ...state.profile, ...parsed.profile };
+          persistLocalState();
+          populateFilterOptions();
+          renderAll();
+          showToast(`Berhasil memulihkan ${state.journals.length} data jurnal dari file JSON!`, 'success');
+        } catch (err) {
+          showToast('Gagal membaca file JSON: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
       event.target.value = '';
     }
 
     function resetToInitialExcelData() {
+      if (!state.isAdmin) return;
       if (!confirm('Kembalikan seluruh data ke 54 Jurnal & 4 Planning Goal awal dari file Excel?')) return;
       state.journals = JSON.parse(JSON.stringify(INITIAL_JOURNALS));
       state.goals = JSON.parse(JSON.stringify(INITIAL_GOALS));
