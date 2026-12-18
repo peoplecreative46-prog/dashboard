@@ -17,8 +17,8 @@
  * ============================================================================
  */
 
-const DEFAULT_ADMIN_USER = 'ahmad';
-const DEFAULT_ADMIN_PASS = 'admin123'; // Bisa diubah langsung dari menu Admin di Dashboard!
+const DEFAULT_ADMIN_USER = '🫰🏻';
+const DEFAULT_ADMIN_PASS = '🫰🏻'; // Bisa diubah langsung dari menu Admin di Dashboard!
 
 const SHEET_JURNAL  = 'Monitoring_Jurnal';
 const SHEET_GOALS   = 'Roadmap_Goals';
