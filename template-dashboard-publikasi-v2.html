@@ -1,0 +1,2801 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Publikasi Ilmiah & Planning Goal</title>
+  <!-- Favicon & App Icons (dengan fallback SVG otomatis jika folder favicons tidak ada) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M6 13l10-5 10 5-10 5-10-5zm4 4.5v4.5c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-4.5' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <meta name="apple-mobile-web-app-title" content="Dashboard Publikasi" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .glass-card {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.6);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.3s ease forwards;
+    }
+    input[type="range"] {
+      accent-color: #6366f1;
+    }
+    /* Menyembunyikan elemen khusus Admin secara penuh dari pengunjung */
+    .admin-hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-[#0b1120] dark:text-slate-100 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Ambient Gradient Background -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-indigo-500/15 dark:bg-indigo-600/20 blur-3xl"></div>
+    <div class="absolute top-1/4 -right-32 w-96 h-96 rounded-full bg-emerald-500/10 dark:bg-teal-500/15 blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/3 w-80 h-80 rounded-full bg-amber-500/10 dark:bg-purple-600/15 blur-3xl"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navbar / Hero Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#0f172a]/85 glass-card">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Researcher Identity (Diisi otomatis dari sheet Profil_Dashboard) -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0">
+            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+                DASHBOARD PUBLIKASI ILMIAH & PLANNING GOAL
+              </h1>
+              <span id="headerBadgeIdentity" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30"></span>
+            </div>
+            <p id="headerSubtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Memuat profil & rekam jejak publikasi dari Google Spreadsheet...
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Sync Badge (Admin), External Profile Links, Theme (Admin), Settings (Admin), Login -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Sync Status Indicator (Khusus Admin) -->
+          <button onclick="openSettingsModal()" id="syncStatusBtn" title="Klik untuk konfigurasi Google Sheets API"
+            class="admin-only admin-hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="syncLabel">Menghubungkan...</span>
+          </button>
+
+          <!-- Scholar Link (Tampil otomatis jika scholarUrl terisi di Profil_Dashboard) -->
+          <a id="btnScholarLink" href="#" target="_blank" rel="noopener"
+            class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25 dark:border-blue-500/30 transition">
+            <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Scholar</span>
+          </a>
+
+          <!-- SINTA Link (Tampil otomatis jika sintaUrl terisi di Profil_Dashboard) -->
+          <a id="btnSintaLink" href="#" target="_blank" rel="noopener"
+            class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25 dark:border-amber-500/30 transition">
+            <i data-lucide="award" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">SINTA</span>
+          </a>
+
+          <!-- ORCID Link (Tampil otomatis jika orcidUrl terisi di Profil_Dashboard) -->
+          <a id="btnOrcidLink" href="#" target="_blank" rel="noopener"
+            class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25 dark:border-emerald-500/30 transition">
+            <i data-lucide="id-card" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">ORCID</span>
+          </a>
+
+          <!-- Theme Toggle (Khusus Admin) -->
+          <button id="btnThemeToggle" onclick="toggleTheme()" title="Ganti Tema Gelap / Terang"
+            class="admin-only admin-hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          </button>
+
+          <!-- Cloud & Settings Button (Khusus Admin) -->
+          <button id="btnSettings" onclick="openSettingsModal()" title="Pengaturan Google Sheets & Profil"
+            class="admin-only admin-hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Admin Login / Status Button -->
+          <button id="btnAuthAction" onclick="handleAuthButtonClick()"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition bg-indigo-600 hover:bg-indigo-500 text-white">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>Login Admin</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center justify-between gap-2 mt-3.5 pt-2.5 border-t border-slate-200/60 dark:border-slate-800/80 overflow-x-auto custom-scrollbar">
+        <nav class="flex items-center gap-1.5" aria-label="Tabs">
+          <button onclick="switchTab('overview')" id="tab-overview"
+            class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Ringkasan & Grafik</span>
+          </button>
+          <button onclick="switchTab('journals')" id="tab-journals"
+            class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+            <i data-lucide="library" class="w-4 h-4"></i>
+            <span>Data Jurnal</span>
+            <span id="badgeCountJurnal" class="px-1.5 py-0.5 text-[11px] rounded-md bg-indigo-500/20 text-indigo-600 dark:text-indigo-300">0</span>
+          </button>
+          <button onclick="switchTab('kanban')" id="tab-kanban"
+            class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+            <i data-lucide="kanban" class="w-4 h-4"></i>
+            <span>Kanban Progres</span>
+          </button>
+          <button onclick="switchTab('goals')" id="tab-goals"
+            class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+            <i data-lucide="target" class="w-4 h-4"></i>
+            <span>Planning Goal</span>
+            <span id="badgeCountGoals" class="px-1.5 py-0.5 text-[11px] rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">0</span>
+          </button>
+        </nav>
+
+        <!-- Admin Quick Add Bar (Khusus Admin) -->
+        <div class="admin-only admin-hidden flex items-center gap-2 shrink-0">
+          <button onclick="openJournalModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-600/20 transition whitespace-nowrap">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span>+ Jurnal / Naskah</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Mode Active Banner -->
+  <div id="adminBanner" class="hidden bg-gradient-to-r from-emerald-600/95 via-teal-600/95 to-indigo-600/95 text-white text-xs font-medium py-2 px-4 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+        <span><strong>Mode Admin Aktif:</strong> Seluruh perubahan langsung tersinkron ke Google Spreadsheet (<code>Monitoring_Jurnal</code>, <code>Roadmap_Goals</code>, <code>Profil_Dashboard</code>).</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openGoalModal()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 font-bold transition">+ Target Goal</button>
+        <button onclick="refreshFromCloud(true)" id="btnManualSync" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 font-bold transition">↻ Refresh Spreadsheet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Sync Loading Banner -->
+  <div id="loadingBanner" class="hidden bg-indigo-600/10 dark:bg-indigo-500/15 border-b border-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold py-2 px-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span>
+      <span id="loadingBannerText">Menarik data langsung dari Google Spreadsheet...</span>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: OVERVIEW & ANALYTICS ==================== -->
+    <section id="view-overview" class="space-y-6 animate-enter">
+      <!-- 4 Hero KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- KPI 1: Total Publikasi & Naskah -->
+        <div class="relative overflow-hidden rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Publikasi & Naskah</p>
+              <h2 id="kpiTotalPub" class="text-3xl font-extrabold mt-2 text-slate-900 dark:text-white font-mono">0</h2>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <i data-lucide="book-marked" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiTotalPubSub" class="mt-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">0 Published</span>
+            <span>• 0 Naskah Aktif</span>
+          </div>
+        </div>
+
+        <!-- KPI 2: Sedang Dikerjakan -->
+        <div class="relative overflow-hidden rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sedang Dikerjakan</p>
+              <h2 id="kpiActiveCount" class="text-3xl font-extrabold mt-2 text-amber-600 dark:text-amber-400 font-mono">0</h2>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <i data-lucide="rocket" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiActiveSub" class="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Rata-rata progres: <strong class="text-slate-800 dark:text-slate-200">0%</strong></span>
+            <button onclick="filterActiveInTable()" class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">Lihat →</button>
+          </div>
+        </div>
+
+        <!-- KPI 3: Total Sitasi Scholar -->
+        <div class="relative overflow-hidden rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Sitasi Scholar</p>
+              <h2 id="kpiTotalCit" class="text-3xl font-extrabold mt-2 text-emerald-600 dark:text-emerald-400 font-mono">0</h2>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiTotalCitSub" class="mt-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>Rerata <strong class="text-slate-800 dark:text-slate-200">0.00</strong> sitasi/karya • Tertinggi: <strong class="text-emerald-500">0</strong></span>
+          </div>
+        </div>
+
+        <!-- KPI 4: H-Index & i10-Index Otomatis -->
+        <div class="relative overflow-hidden rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">H-Index | i10-Index</p>
+              <div class="flex items-baseline gap-2.5 mt-2 font-mono">
+                <span id="kpiHIndex" class="text-3xl font-extrabold text-violet-600 dark:text-violet-400">0</span>
+                <span class="text-slate-300 dark:text-slate-600 text-xl">|</span>
+                <span id="kpiI10Index" class="text-2xl font-bold text-sky-600 dark:text-sky-400">0</span>
+              </div>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+              <i data-lucide="award" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiHIndexAdvice" class="mt-3 text-xs text-slate-500 dark:text-slate-400 truncate" title="">
+            Terhitung otomatis dari data sitasi
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row 1: Tren Tahunan & Status Naskah -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Combo Chart: Publikasi & Sitasi per Tahun -->
+        <div class="lg:col-span-2 rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-500"></i>
+                Tren Publikasi & Sitasi per Tahun
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Perbandingan produktivitas publikasi dan akumulasi sitasi tahunan</p>
+            </div>
+          </div>
+          <div class="h-64 sm:h-72 relative">
+            <canvas id="chartYearly"></canvas>
+          </div>
+        </div>
+
+        <!-- Doughnut Chart: Rekap Status Naskah -->
+        <div class="rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-500"></i>
+              Rekap Status Naskah
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Distribusi tahapan seluruh naskah</p>
+          </div>
+          <div class="h-52 relative flex items-center justify-center">
+            <canvas id="chartStatus"></canvas>
+          </div>
+          <div id="statusMiniLegend" class="mt-4 grid grid-cols-2 gap-1.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Row 2: Top 5 Artikel Paling Banyak Disitasi & Kategori Publikasi -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Top 5 Cited Articles Leaderboard -->
+        <div class="lg:col-span-2 rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+                Top 5 Artikel Paling Banyak Disitasi
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Kontributor utama H-Index & i10-Index Google Scholar</p>
+            </div>
+            <button onclick="switchTab('journals'); setSortAndRender('sitasi_desc');" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+              Lihat Semua →
+            </button>
+          </div>
+          <div id="topCitedContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- Category / Accreditation Chart & H-Index Booster -->
+        <div class="space-y-5">
+          <div class="rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-1">
+              <i data-lucide="layers" class="w-4 h-4 text-violet-500"></i>
+              Komposisi Indeks & Jenis Karya
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Sebaran akreditasi dan jenis publikasi</p>
+            <div class="h-44 relative">
+              <canvas id="chartCategory"></canvas>
+            </div>
+          </div>
+
+          <!-- Smart H-Index Booster Box -->
+          <div class="rounded-2xl p-4 bg-gradient-to-br from-indigo-600/10 via-violet-600/10 to-emerald-500/10 border border-indigo-500/25">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Analisis Target H-Index</span>
+            </div>
+            <div id="hIndexInsightBox" class="mt-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Drafts & Roadmap Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Active Manuscripts Quick Tracker -->
+        <div class="rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="flame" class="w-4 h-4 text-orange-500"></i>
+                Naskah Aktif & Progres Saat Ini
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pantau OJS submission, deadline, dan persentase progres naskah aktif</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="filterActiveInTable()" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                Semua Aktif →
+              </button>
+              <button onclick="openJournalModal()" class="admin-only admin-hidden px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/25 transition">
+                + Draft
+              </button>
+            </div>
+          </div>
+          <div id="activeDraftsPreview" class="space-y-3"></div>
+        </div>
+
+        <!-- Roadmap Goals Preview -->
+        <div class="rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="compass" class="w-4 h-4 text-emerald-500"></i>
+                Roadmap Planning & Target Publikasi
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Target strategis pengembangan reputasi akademik</p>
+            </div>
+            <button onclick="switchTab('goals')" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
+              Lihat Goal →
+            </button>
+          </div>
+          <div id="goalsOverviewPreview" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DATA JURNAL & NASKAH ==================== -->
+    <section id="view-journals" class="hidden space-y-4 animate-enter">
+      <!-- Filter & Action Toolbar -->
+      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <!-- Search Input -->
+          <div class="md:col-span-4 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" oninput="renderJournalTable()"
+              placeholder="Cari judul artikel, nama jurnal OJS, penulis..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <!-- Status Filter -->
+          <div class="md:col-span-2">
+            <select id="filterStatus" onchange="renderJournalTable()"
+              class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Semua Status</option>
+              <option value="ACTIVE">🔥 Sedang Dikerjakan</option>
+              <option value="Perencanaan">Perencanaan</option>
+              <option value="Drafting">Drafting</option>
+              <option value="Review">Review</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Revisi">Revisi</option>
+              <option value="Accepted">Accepted</option>
+              <option value="Published">Published</option>
+            </select>
+          </div>
+
+          <!-- Year Filter -->
+          <div class="md:col-span-2">
+            <select id="filterYear" onchange="renderJournalTable()"
+              class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Semua Tahun</option>
+            </select>
+          </div>
+
+          <!-- Category Filter -->
+          <div class="md:col-span-2">
+            <select id="filterIndeks" onchange="renderJournalTable()"
+              class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Semua Indeks</option>
+            </select>
+          </div>
+
+          <!-- Sort Selector -->
+          <div class="md:col-span-2">
+            <select id="sortSelect" onchange="renderJournalTable()"
+              class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="no_asc">Urutan No (1-N)</option>
+              <option value="active_first">Naskah Aktif Dulu</option>
+              <option value="sitasi_desc">Sitasi Tertinggi</option>
+              <option value="tahun_desc">Tahun Terbaru</option>
+              <option value="progres_asc">Progres Terendah</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+          <div id="tableFilterSummary" class="text-slate-500 dark:text-slate-400 font-medium">Menampilkan 0 data</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="resetFilters()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Reset Filter
+            </button>
+            <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Unduh CSV</span>
+            </button>
+            <button onclick="openJournalModal()" class="admin-only admin-hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Tambah Data Jurnal</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Responsive Journal Table -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="py-3.5 px-4 w-12 text-center">No</th>
+                <th class="py-3.5 px-4 min-w-[280px]">Judul Artikel & Penulis</th>
+                <th class="py-3.5 px-4 min-w-[210px]">Jurnal / Penerbit & Link</th>
+                <th class="py-3.5 px-3 whitespace-nowrap">Indeks & Tahun</th>
+                <th class="py-3.5 px-3 whitespace-nowrap">Status</th>
+                <th class="py-3.5 px-4 min-w-[165px]">Progres & Deadline</th>
+                <th class="py-3.5 px-3 text-center whitespace-nowrap">Sitasi</th>
+                <th id="thAdminActions" class="admin-only admin-hidden py-3.5 px-4 text-right whitespace-nowrap">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="journalTableBody" class="divide-y divide-slate-200/70 dark:divide-slate-800/80 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: KANBAN PROGRES NASKAH ==================== -->
+    <section id="view-kanban" class="hidden space-y-4 animate-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="kanban" class="w-5 h-5 text-indigo-500"></i>
+            Pipeline & Papan Kanban Progres Naskah
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Visualisasi alur kerja dari ide perencanaan, submission OJS, hingga terbit (Published).</p>
+        </div>
+        <button onclick="openJournalModal(null, 'Drafting')"
+          class="admin-only admin-hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Tambah Naskah ke Pipeline</span>
+        </button>
+      </div>
+
+      <div id="kanbanBoard" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4 items-start"></div>
+    </section>
+
+    <!-- ==================== TAB 4: ROADMAP & PLANNING GOAL ==================== -->
+    <section id="view-goals" class="hidden space-y-4 animate-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="target" class="w-5 h-5 text-emerald-500"></i>
+            Roadmap Planning & Target Publikasi Bereputasi
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Rencana aksi kuartalan, target submit Scopus/SINTA, dan peningkatan H-Index dari sheet <code>Roadmap_Goals</code>.</p>
+        </div>
+        <button onclick="openGoalModal()"
+          class="admin-only admin-hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Tambah Target Baru</span>
+        </button>
+      </div>
+
+      <div id="goalsGridContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-slate-200/70 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <div>
+      <strong id="footerIdentity" class="text-slate-700 dark:text-slate-200">Dashboard Publikasi Ilmiah</strong> — Sistem Monitoring Publikasi & Planning Goal
+    </div>
+    <!-- Menu Database Footer (Khusus Admin) -->
+    <div id="footerDbMenu" class="admin-only admin-hidden flex items-center gap-3">
+      <span>Database: Google Sheets (Apps Script API)</span>
+      <span>•</span>
+      <button onclick="openSettingsModal()" class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">Konfigurasi API</button>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: ADMIN LOGIN ==================== -->
+  <div id="modalLogin" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-enter">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Login Admin Dashboard</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Diverifikasi melalui Google Apps Script Spreadsheet Anda</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalLogin')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="submitLogin(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">Username</label>
+          <input id="loginUsername" type="text" required autocomplete="username" placeholder="Masukkan username admin"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">Password / PIN Admin</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan password"
+              class="w-full px-3.5 py-2.5 pr-10 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" onclick="togglePasswordVisibility('loginPassword')"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium"></div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          <strong>Info Akses:</strong> Hanya Admin yang dapat menambah/mengubah data ke Spreadsheet, mengganti tema, atau mengubah pengaturan API.
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalLogin')"
+            class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Batal
+          </button>
+          <button id="btnLoginSubmit" type="submit"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md transition">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Masuk sebagai Admin</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD / EDIT JOURNAL (ADMIN ONLY) ==================== -->
+  <div id="modalJournal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-8 animate-enter">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="modalJournalTitle" class="text-base font-bold text-slate-900 dark:text-white">Tambah Jurnal / Naskah Baru</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Langsung tersimpan ke sheet <code>Monitoring_Jurnal</code> di Google Spreadsheet</p>
+        </div>
+        <button onclick="closeModal('modalJournal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveJournalForm(event)" class="p-5 space-y-4 max-h-[78vh] overflow-y-auto custom-scrollbar">
+        <input type="hidden" id="jFormId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">No Urut</label>
+            <input id="jFormNo" type="number" min="1" required
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Judul Artikel / Karya Ilmiah (isi "-" jika menyusul) *</label>
+            <input id="jFormJudul" type="text" required placeholder="Masukkan judul naskah atau '-' jika masih proses OJS..."
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Nama Jurnal / Penerbit *</label>
+            <input id="jFormJurnal" type="text" required placeholder="Nama Jurnal OJS / Penerbit"
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Vol / No / Hal</label>
+            <input id="jFormVol" type="text" placeholder="Contoh: 2 (1), 37-47 atau -"
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Indeks / Akreditasi</label>
+            <input id="jFormIndeks" list="indeksOptions" type="text" required placeholder="Pilih atau ketik..."
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <datalist id="indeksOptions">
+              <option value="Scopus Q1"></option>
+              <option value="Scopus Q2"></option>
+              <option value="Scopus Q3"></option>
+              <option value="Scopus Q4"></option>
+              <option value="SINTA 1"></option>
+              <option value="SINTA 2"></option>
+              <option value="SINTA 3"></option>
+              <option value="SINTA 4"></option>
+              <option value="SINTA 5"></option>
+              <option value="Jurnal Internasional"></option>
+              <option value="Jurnal Ilmiah"></option>
+              <option value="Buku / Monograf"></option>
+              <option value="Karya Ilmiah"></option>
+            </datalist>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Tim Penulis</label>
+            <input id="jFormPenulis" type="text" required placeholder="Nama penulis (pisahkan dengan koma)"
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Status Naskah</label>
+            <select id="jFormStatus" onchange="handleStatusAutoProgress()"
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="Perencanaan">Perencanaan</option>
+              <option value="Drafting">Drafting</option>
+              <option value="Review">Review</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Revisi">Revisi</option>
+              <option value="Accepted">Accepted</option>
+              <option value="Published">Published</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Tahun</label>
+            <input id="jFormTahun" type="number" min="2000" max="2040" required
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Jumlah Sitasi Scholar</label>
+            <input id="jFormSitasi" type="number" min="0" value="0" required
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+
+        <!-- Interactive Progress Slider -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Persentase Progres Penyelesaian</label>
+            <span id="jFormProgresLabel" class="text-sm font-extrabold font-mono text-indigo-600 dark:text-indigo-400">35%</span>
+          </div>
+          <input id="jFormProgres" type="range" min="0" max="100" step="5" value="35"
+            oninput="document.getElementById('jFormProgresLabel').textContent = this.value + '%'"
+            class="w-full cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Tanggal Mulai</label>
+            <input id="jFormTglMulai" type="date"
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Target Deadline / Tanggal Terbit</label>
+            <input id="jFormDeadline" type="date"
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Link OJS / Artikel / DOI / URL Google Scholar (Opsional)</label>
+          <input id="jFormLink" type="url" placeholder="https://..."
+            class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Rencana Aksi / Catatan Progres</label>
+          <textarea id="jFormCatatan" rows="2" placeholder="Catatan submission OJS, revisi reviewer, atau keterangan indeks..."
+            class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="closeModal('modalJournal')"
+            class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+            Batal
+          </button>
+          <button type="submit"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan ke Spreadsheet</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: ADD / EDIT PLANNING GOAL (ADMIN ONLY) ==================== -->
+  <div id="modalGoal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-enter">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="modalGoalTitle" class="text-base font-bold text-slate-900 dark:text-white">Tambah Target Planning Goal</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Langsung tersimpan ke sheet <code>Roadmap_Goals</code></p>
+        </div>
+        <button onclick="closeModal('modalGoal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveGoalForm(event)" class="p-5 space-y-4">
+        <input type="hidden" id="gFormId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Periode / Tenggat Target *</label>
+          <input id="gFormPeriode" type="text" required placeholder="Contoh: Kuartal 1 2027 atau Semester 1 2027"
+            class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Deskripsi Planning Goal *</label>
+          <input id="gFormTarget" type="text" required placeholder="Contoh: Submit 2 naskah ke jurnal Scopus / SINTA 1"
+            class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Prioritas</label>
+            <select id="gFormPrioritas"
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="Tinggi">Tinggi</option>
+              <option value="Sedang">Sedang</option>
+              <option value="Rendah">Rendah</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Status Goal</label>
+            <select id="gFormStatus" onchange="handleGoalStatusChange()"
+              class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="Belum Mulai">Belum Mulai</option>
+              <option value="Berjalan">Berjalan</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Capaian Goal (%)</label>
+            <span id="gFormProgresLabel" class="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">45%</span>
+          </div>
+          <input id="gFormProgres" type="range" min="0" max="100" step="5" value="45"
+            oninput="document.getElementById('gFormProgresLabel').textContent = this.value + '%'"
+            class="w-full cursor-pointer" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Catatan / Strategi Evaluasi</label>
+          <textarea id="gFormCatatan" rows="2" placeholder="Strategi kolaborasi, evaluasi progres..."
+            class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalGoal')"
+            class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700">
+            Batal
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md">
+            Simpan Target
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: PENGATURAN GOOGLE SHEETS & PROFIL (ADMIN ONLY) ==================== -->
+  <div id="modalSettings" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-8 animate-enter">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Koneksi Google Spreadsheet & Pengaturan</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Sinkronisasi dengan sheet <code>Monitoring_Jurnal</code>, <code>Roadmap_Goals</code>, & <code>Profil_Dashboard</code></p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalSettings')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-6 max-h-[78vh] overflow-y-auto custom-scrollbar text-xs sm:text-sm">
+        <!-- Section 1: Google Apps Script URL -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="cloud" class="w-4 h-4 text-indigo-500"></i>
+              1. URL Web App Google Apps Script
+            </h4>
+            <span id="settingsCloudBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300">Belum Terhubung</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Tempel URL Web App (<code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-700">https://script.google.com/macros/s/.../exec</code>) dari Apps Script pada Google Spreadsheet Anda. Untuk menanam URL secara permanen di semua perangkat, isi pada konstanta <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-700">DEFAULT_GAS_URL</code> di bagian atas script HTML ini.
+          </p>
+          <input id="inputGasUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="saveGasUrlAndTest()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+              <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i>
+              <span>Simpan URL & Tarik Data Sheets</span>
+            </button>
+            <button onclick="pushAllToGoogleSheets()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+              <span>Upload Data Tampilan ke Sheets</span>
+            </button>
+            <button onclick="disconnectGasUrl()"
+              class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Putuskan URL
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 2: Researcher Profile Customization (Matches Profil_Dashboard 7 keys) -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+          <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="user-cog" class="w-4 h-4 text-violet-500"></i>
+            2. Profil Dashboard (Sheet <code>Profil_Dashboard</code>)
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Peneliti (<code>nama</code>)</label>
+              <input id="profNama" type="text" placeholder="Nama Peneliti" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Institusi / Afiliasi (<code>afiliasi</code>)</label>
+              <input id="profAfiliasi" type="text" placeholder="Nama Kampus / Institusi" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Subjudul Dashboard (<code>subjudul</code>)</label>
+              <input id="profSubjudul" type="text" placeholder="Deskripsi singkat di bawah judul dashboard" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">URL Google Scholar (<code>scholarUrl</code>)</label>
+              <input id="profScholar" type="url" placeholder="https://scholar.google.com/citations?user=..." class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">URL SINTA (<code>sintaUrl</code>)</label>
+              <input id="profSinta" type="url" placeholder="https://sinta.kemdikbud.go.id/..." class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">URL ORCID (<code>orcidUrl</code>)</label>
+              <input id="profOrcid" type="url" placeholder="https://orcid.org/..." class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Target H-Index (<code>targetHIndex</code>)</label>
+              <input id="profTargetH" type="number" min="1" max="100" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+          <button onclick="saveProfileSettings()"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white transition">
+            Simpan Profil ke Spreadsheet
+          </button>
+        </div>
+
+        <!-- Section 3: Change Admin Credentials -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+          <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-rose-500"></i>
+            3. Ubah Username & Password Admin
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Username Baru</label>
+              <input id="newAdminUser" type="text" placeholder="Masukkan username baru" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Password Baru</label>
+              <input id="newAdminPass" type="password" placeholder="Minimal 4 karakter" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+          <button onclick="updateAdminCredentials()"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
+            Perbarui Password Admin
+          </button>
+        </div>
+
+        <!-- Section 4: Backup & Clear Local Cache -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+          <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="hard-drive-download" class="w-4 h-4 text-amber-500"></i>
+            4. Cadangan JSON & Sinkronisasi Ulang Murni
+          </h4>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="downloadBackupJSON()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 dark:bg-slate-700 text-white hover:opacity-90 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download Backup (.JSON)</span>
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Import File JSON</span>
+              <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+            </label>
+            <button onclick="clearLocalCacheAndResync()"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 border border-rose-300 dark:border-rose-500/40 hover:bg-rose-500/10 transition">
+              Bersihkan Cache Browser & Tarik Ulang Sheets
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /**
+     * ========================================================================
+     * KONFIGURASI UTAMA TEMPLATE (MURNI TANPA DATA HARDCODE)
+     * ========================================================================
+     * Seluruh data (Monitoring_Jurnal, Roadmap_Goals, Profil_Dashboard) ditarik
+     * 100% secara live dari Google Apps Script Web App Anda di bawah ini.
+     * Jika ingin mengganti ke Spreadsheet lain, cukup ubah URL DEFAULT_GAS_URL
+     * atau ganti melalui menu Pengaturan Admin di tampilan web.
+     */
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzFkFfLvhLbwvG2bVlT-xE8B1mOfd7uaAj04AzY7YT9JuAnqVc1bTGg7Ld7d5i88Cjr/exec";
+
+    // Hash SHA-256 fallback untuk verifikasi lokal apabila sedang offline
+    const DEFAULT_LOCAL_AUTH_HASH = "890849752b3d28058f4c7487b08930ca6c930e3a44bfe20266e5fc010af81bd4";
+
+    // Template Kosong — TIDAK ADA data jurnal, goal, maupun profil yang ditanam di HTML
+    const EMPTY_PROFILE = {
+      nama: "",
+      afiliasi: "",
+      subjudul: "Sistem Monitoring Publikasi Ilmiah, Submission OJS, & Planning Goal",
+      scholarUrl: "",
+      sintaUrl: "",
+      orcidUrl: "",
+      targetHIndex: 0
+    };
+
+    const STORAGE_KEYS = {
+      JOURNALS: 'db_ojs_clean_v2_journals',
+      GOALS: 'db_ojs_clean_v2_goals',
+      PROFILE: 'db_ojs_clean_v2_profile',
+      GAS_URL: 'db_ojs_clean_v2_gas_url',
+      DISCONNECTED: 'db_ojs_clean_v2_disconnected',
+      LOCAL_HASH: 'db_ojs_clean_v2_auth_hash',
+      THEME: 'db_ojs_clean_v2_theme',
+      SESSION: 'db_ojs_clean_v2_admin_session'
+    };
+
+    let state = {
+      journals: [],
+      goals: [],
+      profile: { ...EMPTY_PROFILE },
+      isAdmin: false,
+      adminAuth: { username: '', password: '' },
+      activeTab: 'overview',
+      gasUrl: '',
+      isSyncing: false,
+      hasLoadedCloud: false,
+      pendingAfterLogin: null
+    };
+
+    let charts = {
+      yearly: null,
+      status: null,
+      category: null
+    };
+
+    const STATUS_ORDER = ['Perencanaan', 'Drafting', 'Review', 'Submitted', 'Revisi', 'Accepted', 'Published'];
+
+    const STATUS_STYLES = {
+      'Perencanaan': { badge: 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-400/30', color: '#94a3b8' },
+      'Drafting':    { badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-400/30', color: '#f59e0b' },
+      'Review':      { badge: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-400/30', color: '#0ea5e9' },
+      'Submitted':   { badge: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-400/30', color: '#3b82f6' },
+      'Revisi':      { badge: 'bg-purple-500/15 text-purple-600 dark:text-purple-300 border-purple-400/30', color: '#a855f7' },
+      'Accepted':    { badge: 'bg-teal-500/15 text-teal-600 dark:text-teal-300 border-teal-400/30', color: '#14b8a6' },
+      'Published':   { badge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-400/30', color: '#10b981' }
+    };
+
+    // ==================== NORMALISASI DATA SPREADSHEET (DB OJS) ====================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Menangani seluruh format tanggal dari Google Sheets / Apps Script:
+     * - "Mon Jan 01 2024 00:00:00 GMT+0800 (Central Indonesia Time)" -> "2024-01-01"
+     * - "2026-12-16 00:00:00" -> "2026-12-16"
+     * - "2026-12-15T16:00:00.000Z" -> tanggal lokal "YYYY-MM-DD"
+     */
+    function normalizeDateStr(val) {
+      if (!val || val === '-') return '';
+      const s = String(val).trim();
+      if (!s || s.toLowerCase() === 'nan' || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') return '';
+
+      const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) {
+        if (s.includes('T') && s.endsWith('Z')) {
+          const d = new Date(s);
+          if (!isNaN(d.getTime())) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          }
+        }
+        return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+      }
+
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    function cleanString(val, fallback = '') {
+      if (val === null || val === undefined) return fallback;
+      const s = String(val).trim();
+      if (s.toLowerCase() === 'nan' || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') return fallback;
+      return s || fallback;
+    }
+
+    function normalizeJournalRow(raw, idx = 0) {
+      if (!raw || typeof raw !== 'object') return null;
+      const rawStatus = cleanString(raw.status, 'Drafting');
+      const status = STATUS_ORDER.includes(rawStatus) ? rawStatus : 'Drafting';
+      const defaultProg = status === 'Published' ? 100 : 0;
+      const progres = (raw.progres !== undefined && raw.progres !== null && raw.progres !== '')
+        ? Math.min(100, Math.max(0, Number(raw.progres) || 0))
+        : defaultProg;
+
+      return {
+        id: cleanString(raw.id, `JRN-${String(idx + 1).padStart(3, '0')}`),
+        no: Number(raw.no) || (idx + 1),
+        judul: cleanString(raw.judul, '-'),
+        jurnal: cleanString(raw.jurnal, '-'),
+        vol: cleanString(raw.vol, '-'),
+        indeks: cleanString(raw.indeks, 'Jurnal Ilmiah'),
+        penulis: cleanString(raw.penulis, '-'),
+        status,
+        progres,
+        tahun: Number(raw.tahun) || new Date().getFullYear(),
+        tglMulai: normalizeDateStr(raw.tglMulai),
+        deadline: normalizeDateStr(raw.deadline),
+        sitasi: Math.max(0, Number(raw.sitasi) || 0),
+        catatan: cleanString(raw.catatan, ''),
+        link: cleanString(raw.link, '')
+      };
+    }
+
+    function normalizeGoalRow(raw, idx = 0) {
+      if (!raw || typeof raw !== 'object') return null;
+      return {
+        id: cleanString(raw.id, `GOAL-${String(idx + 1).padStart(2, '0')}`),
+        periode: cleanString(raw.periode, '-'),
+        target: cleanString(raw.target, '-'),
+        prioritas: cleanString(raw.prioritas, 'Tinggi'),
+        status: cleanString(raw.status, 'Berjalan'),
+        progres: Math.min(100, Math.max(0, Number(raw.progres) || 0)),
+        catatan: cleanString(raw.catatan, '')
+      };
+    }
+
+    function normalizeProfileObj(raw) {
+      if (!raw || typeof raw !== 'object') return { ...EMPTY_PROFILE };
+      return {
+        nama: cleanString(raw.nama, ''),
+        afiliasi: cleanString(raw.afiliasi, ''),
+        subjudul: cleanString(raw.subjudul, EMPTY_PROFILE.subjudul),
+        scholarUrl: cleanString(raw.scholarUrl, ''),
+        sintaUrl: cleanString(raw.sintaUrl, ''),
+        orcidUrl: cleanString(raw.orcidUrl, ''),
+        targetHIndex: Number(raw.targetHIndex) || 0
+      };
+    }
+
+    function isPlaceholderTitle(judul) {
+      const t = String(judul || '').trim();
+      return !t || t === '-';
+    }
+
+    // ==================== UTILITIES & METRICS ====================
+    async function sha256Hex(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-400/30',
+        info: 'bg-indigo-600 text-white border-indigo-400/30',
+        warning: 'bg-amber-500 text-slate-950 border-amber-300/40',
+        error: 'bg-rose-600 text-white border-rose-400/30'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-bold flex items-center justify-between gap-3 animate-enter ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function computeMetrics(journals) {
+      const total = journals.length;
+      const published = journals.filter(j => j.status === 'Published');
+      const active = journals.filter(j => j.status !== 'Published');
+      const avgActiveProg = active.length > 0
+        ? Math.round(active.reduce((s, j) => s + (Number(j.progres) || 0), 0) / active.length)
+        : 0;
+
+      const citations = journals
+        .map(j => Math.max(0, Number(j.sitasi) || 0))
+        .sort((a, b) => b - a);
+
+      const totalCitations = citations.reduce((a, b) => a + b, 0);
+      let hIndex = 0;
+      for (let i = 0; i < citations.length; i++) {
+        if (citations[i] >= i + 1) hIndex = i + 1;
+        else break;
+      }
+      const i10Index = citations.filter(c => c >= 10).length;
+      const maxCit = citations.length > 0 ? citations[0] : 0;
+
+      const nextH = hIndex + 1;
+      let neededForNextH = 0;
+      for (let i = 0; i < nextH; i++) {
+        const cur = citations[i] || 0;
+        if (cur < nextH) neededForNextH += (nextH - cur);
+      }
+
+      return {
+        total,
+        publishedCount: published.length,
+        activeCount: active.length,
+        avgActiveProg,
+        totalCitations,
+        hIndex,
+        i10Index,
+        maxCit,
+        nextH,
+        neededForNextH
+      };
+    }
+
+    function getDaysRemainingBadge(deadlineStr, status) {
+      if (status === 'Published') {
+        return `<span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">✓ Terbit</span>`;
+      }
+      const cleanDate = normalizeDateStr(deadlineStr);
+      if (!cleanDate) {
+        return `<span class="text-[11px] text-slate-400">Tanpa tenggat</span>`;
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(cleanDate + 'T00:00:00');
+      if (isNaN(target.getTime())) return '';
+      const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) {
+        return `<span class="text-[11px] font-bold text-rose-500">Lewat ${Math.abs(diffDays)} hari</span>`;
+      }
+      if (diffDays <= 14) {
+        return `<span class="text-[11px] font-bold text-amber-500">⏳ Sisa ${diffDays} hari</span>`;
+      }
+      return `<span class="text-[11px] text-sky-500 font-medium">🗓️ Sisa ${diffDays} hari</span>`;
+    }
+
+    // ==================== INITIALIZATION & STORAGE ====================
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (saved === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      if (!state.isAdmin) return;
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      renderCharts();
+    }
+
+    function loadLocalState() {
+      // Prioritaskan URL yang disimpan Admin di Pengaturan; jika belum pernah diubah, gunakan DEFAULT_GAS_URL
+      const isDisconnected = localStorage.getItem(STORAGE_KEYS.DISCONNECTED) === '1';
+      const savedUrl = (localStorage.getItem(STORAGE_KEYS.GAS_URL) || '').trim();
+      state.gasUrl = isDisconnected ? '' : (savedUrl || DEFAULT_GAS_URL.trim());
+
+      // Muat snapshot cache terakhir dari Spreadsheet yang sama (jika pernah tersinkron) agar transisi mulus
+      if (state.gasUrl) {
+        try {
+          const jRaw = localStorage.getItem(STORAGE_KEYS.JOURNALS);
+          const gRaw = localStorage.getItem(STORAGE_KEYS.GOALS);
+          const pRaw = localStorage.getItem(STORAGE_KEYS.PROFILE);
+          if (jRaw) state.journals = JSON.parse(jRaw).map((x, i) => normalizeJournalRow(x, i)).filter(Boolean);
+          if (gRaw) state.goals = JSON.parse(gRaw).map((x, i) => normalizeGoalRow(x, i)).filter(Boolean);
+          if (pRaw) state.profile = normalizeProfileObj(JSON.parse(pRaw));
+        } catch (e) {
+          state.journals = [];
+          state.goals = [];
+          state.profile = { ...EMPTY_PROFILE };
+        }
+      }
+
+      // Pulihkan sesi login Admin pada tab browser saat ini
+      try {
+        const sess = sessionStorage.getItem(STORAGE_KEYS.SESSION);
+        if (sess) {
+          const parsed = JSON.parse(sess);
+          if (parsed && parsed.username) {
+            state.isAdmin = true;
+            state.adminAuth = parsed;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persistLocalState() {
+      localStorage.setItem(STORAGE_KEYS.JOURNALS, JSON.stringify(state.journals));
+      localStorage.setItem(STORAGE_KEYS.GOALS, JSON.stringify(state.goals));
+      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(state.profile));
+    }
+
+    // ==================== GOOGLE SHEETS CLOUD SYNC ====================
+    function updateSyncUI(statusType, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      const badge = document.getElementById('settingsCloudBadge');
+      const loadingBanner = document.getElementById('loadingBanner');
+
+      if (loadingBanner) {
+        loadingBanner.classList.toggle('hidden', statusType !== 'syncing');
+      }
+
+      if (statusType === 'connected') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = text || 'Google Sheets Aktif';
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300';
+          badge.textContent = 'Terhubung ke Google Sheets';
+        }
+      } else if (statusType === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+        label.textContent = text || 'Menyinkronkan...';
+      } else if (statusType === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        label.textContent = text || 'Gagal Sinkron';
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300';
+          badge.textContent = 'Koneksi Bermasalah';
+        }
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'URL Belum Diisi';
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300';
+          badge.textContent = 'Belum Terhubung';
+        }
+      }
+    }
+
+    async function refreshFromCloud(showNotification = false) {
+      if (!state.gasUrl) {
+        updateSyncUI('local');
+        renderAll();
+        return;
+      }
+
+      state.isSyncing = true;
+      updateSyncUI('syncing', 'Memuat Sheets...');
+      try {
+        const sep = state.gasUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${state.gasUrl}${sep}t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Respons Apps Script tidak valid');
+
+        // Selalu ikuti isi murni dari Google Spreadsheet (termasuk jika sheet dikosongkan = [])
+        if (Array.isArray(data.journals)) {
+          state.journals = data.journals.map((x, i) => normalizeJournalRow(x, i)).filter(Boolean);
+        }
+        if (Array.isArray(data.goals)) {
+          state.goals = data.goals.map((x, i) => normalizeGoalRow(x, i)).filter(Boolean);
+        }
+        if (data.profile && typeof data.profile === 'object') {
+          state.profile = normalizeProfileObj(data.profile);
+        }
+
+        state.hasLoadedCloud = true;
+        persistLocalState();
+        populateFilterOptions();
+        renderAll();
+        updateSyncUI('connected', data.isEmpty ? 'Sheets Kosong' : `Sheets Aktif (${state.journals.length})`);
+
+        if (showNotification) {
+          showToast(`Berhasil menarik ${state.journals.length} data jurnal & ${state.goals.length} target dari Google Sheets!`, 'success');
+        }
+      } catch (err) {
+        console.error('Cloud fetch error:', err);
+        updateSyncUI('error', 'Offline / Cek URL');
+        renderAll();
+        if (showNotification) {
+          showToast('Gagal menarik data Google Sheets: Pastikan deployment Web App diset "Anyone".', 'error');
+        }
+      } finally {
+        state.isSyncing = false;
+        const loadingBanner = document.getElementById('loadingBanner');
+        if (loadingBanner) loadingBanner.classList.add('hidden');
+      }
+    }
+
+    async function postToCloud(action, payload = {}) {
+      if (!state.isAdmin) throw new Error('Akses ditolak: hanya Admin yang dapat menyimpan data.');
+      if (!state.gasUrl) return { ok: true, localOnly: true };
+      updateSyncUI('syncing', 'Menyimpan...');
+      try {
+        const res = await fetch(state.gasUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action,
+            auth: state.adminAuth,
+            ...payload
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          updateSyncUI('error', 'Gagal Simpan');
+          throw new Error(data.error || 'Gagal menyimpan ke Google Sheets');
+        }
+        updateSyncUI('connected', 'Tersimpan di Sheets ✓');
+        return data;
+      } catch (err) {
+        updateSyncUI('error', 'Error Cloud');
+        throw err;
+      }
+    }
+
+    async function saveGasUrlAndTest() {
+      if (!state.isAdmin) return;
+      const url = document.getElementById('inputGasUrl').value.trim();
+      if (!url) {
+        showToast('Masukkan URL Web App Google Apps Script terlebih dahulu.', 'warning');
+        return;
+      }
+      state.gasUrl = url;
+      localStorage.removeItem(STORAGE_KEYS.DISCONNECTED);
+      localStorage.setItem(STORAGE_KEYS.GAS_URL, url);
+      await refreshFromCloud(true);
+    }
+
+    function disconnectGasUrl() {
+      if (!state.isAdmin) return;
+      state.gasUrl = '';
+      localStorage.setItem(STORAGE_KEYS.DISCONNECTED, '1');
+      localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+      document.getElementById('inputGasUrl').value = '';
+      updateSyncUI('local');
+      showToast('Koneksi URL Google Sheets diputuskan sementara di browser ini.', 'info');
+    }
+
+    async function pushAllToGoogleSheets() {
+      if (!state.isAdmin) return;
+      if (state.journals.length === 0 && state.goals.length === 0) {
+        showToast('Dibatalkan: Data di tampilan saat ini kosong (0 item) agar tidak menimpa isi Google Spreadsheet Anda!', 'warning');
+        return;
+      }
+      if (!confirm(`Timpa isi Google Spreadsheet dengan ${state.journals.length} jurnal & ${state.goals.length} goal yang tampil saat ini?`)) {
+        return;
+      }
+      if (!state.gasUrl) {
+        const inputVal = document.getElementById('inputGasUrl').value.trim();
+        if (!inputVal) {
+          showToast('Isi URL Web App Google Apps Script terlebih dahulu!', 'warning');
+          return;
+        }
+        state.gasUrl = inputVal;
+        localStorage.removeItem(STORAGE_KEYS.DISCONNECTED);
+        localStorage.setItem(STORAGE_KEYS.GAS_URL, inputVal);
+      }
+      try {
+        const res = await postToCloud('seedAllData', {
+          journals: state.journals,
+          goals: state.goals,
+          profile: state.profile
+        });
+        showToast(res.message || 'Seluruh data berhasil di-upload ke Google Sheets!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ==================== AUTHENTICATION ====================
+    function handleAuthButtonClick() {
+      if (state.isAdmin) {
+        if (confirm('Keluar dari Mode Admin dan kembali ke Mode Pengunjung (Lihat Saja)?')) {
+          state.isAdmin = false;
+          state.adminAuth = { username: '', password: '' };
+          sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+          closeModal('modalSettings');
+          closeModal('modalJournal');
+          closeModal('modalGoal');
+          updateAuthUI();
+          renderAll();
+          showToast('Anda telah keluar dari Mode Admin.', 'info');
+        }
+      } else {
+        openLoginModal();
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById('loginErrorBox').classList.add('hidden');
+      document.getElementById('loginUsername').value = '';
+      document.getElementById('loginPassword').value = '';
+      openModal('modalLogin');
+      setTimeout(() => document.getElementById('loginUsername').focus(), 100);
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const el = document.getElementById(inputId);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errBox = document.getElementById('loginErrorBox');
+      const btn = document.getElementById('btnLoginSubmit');
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.style.opacity = '0.7';
+
+      try {
+        if (state.gasUrl) {
+          const res = await fetch(state.gasUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'login',
+              auth: { username, password }
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Username atau Password salah!');
+        } else {
+          const targetHash = localStorage.getItem(STORAGE_KEYS.LOCAL_HASH) || DEFAULT_LOCAL_AUTH_HASH;
+          const candidateHash = await sha256Hex(`${username.toLowerCase()}:${password}`);
+          if (candidateHash !== targetHash) {
+            throw new Error('Username atau Password Admin tidak sesuai!');
+          }
+        }
+
+        state.isAdmin = true;
+        state.adminAuth = { username, password };
+        sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.adminAuth));
+        closeModal('modalLogin');
+        updateAuthUI();
+        renderAll();
+        showToast('Selamat datang! Mode Admin berhasil diaktifkan.', 'success');
+
+        if (typeof state.pendingAfterLogin === 'function') {
+          const fn = state.pendingAfterLogin;
+          state.pendingAfterLogin = null;
+          fn();
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      }
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById('btnAuthAction');
+      const banner = document.getElementById('adminBanner');
+
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('admin-hidden', !state.isAdmin);
+      });
+
+      if (state.isAdmin) {
+        btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition bg-emerald-600 hover:bg-rose-600 text-white';
+        btn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Admin Aktif (Logout)</span>`;
+        banner.classList.remove('hidden');
+      } else {
+        btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition bg-indigo-600 hover:bg-indigo-500 text-white';
+        btn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Login Admin</span>`;
+        banner.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    async function updateAdminCredentials() {
+      if (!state.isAdmin) return;
+      const newUser = document.getElementById('newAdminUser').value.trim();
+      const newPass = document.getElementById('newAdminPass').value;
+      if (!newUser || newPass.length < 4) {
+        showToast('Username wajib diisi dan Password baru minimal 4 karakter.', 'warning');
+        return;
+      }
+      try {
+        if (state.gasUrl) {
+          await postToCloud('changePassword', { newUsername: newUser, newPassword: newPass });
+        }
+        const newHash = await sha256Hex(`${newUser.toLowerCase()}:${newPass}`);
+        localStorage.setItem(STORAGE_KEYS.LOCAL_HASH, newHash);
+        state.adminAuth = { username: newUser, password: newPass };
+        sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.adminAuth));
+        document.getElementById('newAdminPass').value = '';
+        showToast('Username & Password Admin berhasil diperbarui!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ==================== NAVIGATION & MODALS ====================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      ['overview', 'journals', 'kanban', 'goals'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabId) {
+          view.classList.remove('hidden');
+          btn.className = 'tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm shadow-indigo-600/25';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+      if (tabId === 'overview') renderCharts();
+      lucide.createIcons();
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openSettingsModal() {
+      if (!state.isAdmin) return;
+      document.getElementById('inputGasUrl').value = state.gasUrl || '';
+      document.getElementById('profNama').value = state.profile.nama || '';
+      document.getElementById('profAfiliasi').value = state.profile.afiliasi || '';
+      document.getElementById('profSubjudul').value = state.profile.subjudul || '';
+      document.getElementById('profScholar').value = state.profile.scholarUrl || '';
+      document.getElementById('profSinta').value = state.profile.sintaUrl || '';
+      document.getElementById('profOrcid').value = state.profile.orcidUrl || '';
+      document.getElementById('profTargetH').value = state.profile.targetHIndex || 6;
+      document.getElementById('newAdminUser').value = state.adminAuth.username || '';
+      openModal('modalSettings');
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderProfileHeader() {
+      const nama = cleanString(state.profile.nama, '');
+      const afiliasi = cleanString(state.profile.afiliasi, '');
+      const identityParts = [nama, afiliasi].filter(Boolean);
+      const identity = identityParts.join(' • ');
+
+      const badgeEl = document.getElementById('headerBadgeIdentity');
+      const footerEl = document.getElementById('footerIdentity');
+
+      if (identity) {
+        badgeEl.textContent = identity;
+        badgeEl.classList.remove('hidden');
+        badgeEl.classList.add('inline-flex');
+        footerEl.textContent = identity;
+        document.title = `Dashboard Publikasi Ilmiah & Planning Goal — ${identity}`;
+      } else {
+        badgeEl.textContent = '';
+        badgeEl.classList.add('hidden');
+        badgeEl.classList.remove('inline-flex');
+        footerEl.textContent = 'Dashboard Publikasi Ilmiah';
+        document.title = 'Dashboard Publikasi Ilmiah & Planning Goal';
+      }
+
+      document.getElementById('headerSubtitle').textContent =
+        cleanString(state.profile.subjudul, EMPTY_PROFILE.subjudul);
+
+      // External Profile Buttons (Scholar, SINTA, ORCID)
+      const toggleExtLink = (btnId, url) => {
+        const el = document.getElementById(btnId);
+        const cleanUrl = cleanString(url, '');
+        if (cleanUrl && cleanUrl.startsWith('http')) {
+          el.href = cleanUrl;
+          el.classList.remove('hidden');
+          el.classList.add('inline-flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('inline-flex');
+        }
+      };
+
+      toggleExtLink('btnScholarLink', state.profile.scholarUrl);
+      toggleExtLink('btnSintaLink', state.profile.sintaUrl);
+      toggleExtLink('btnOrcidLink', state.profile.orcidUrl);
+
+      document.getElementById('badgeCountJurnal').textContent = state.journals.length;
+      document.getElementById('badgeCountGoals').textContent = state.goals.length;
+    }
+
+    function renderOverview() {
+      const m = computeMetrics(state.journals);
+      const targetH = Number(state.profile.targetHIndex) || (m.hIndex + 1);
+
+      document.getElementById('kpiTotalPub').textContent = m.total;
+      document.getElementById('kpiTotalPubSub').innerHTML = `
+        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">${m.publishedCount} Published</span>
+        <span>• ${m.activeCount} Naskah Aktif</span>
+      `;
+
+      document.getElementById('kpiActiveCount').textContent = m.activeCount;
+      document.getElementById('kpiActiveSub').innerHTML = `
+        <span>Rata-rata progres: <strong class="text-slate-800 dark:text-slate-200">${m.avgActiveProg}%</strong></span>
+        <button onclick="filterActiveInTable()" class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">Detail →</button>
+      `;
+
+      const avgCit = m.total > 0 ? (m.totalCitations / m.total).toFixed(2) : '0.00';
+      document.getElementById('kpiTotalCit').textContent = m.totalCitations;
+      document.getElementById('kpiTotalCitSub').innerHTML = `
+        <span>Rerata <strong class="text-slate-800 dark:text-slate-200">${avgCit}</strong> sitasi/karya • Tertinggi: <strong class="text-emerald-500">${m.maxCit}</strong></span>
+      `;
+
+      document.getElementById('kpiHIndex').textContent = m.hIndex;
+      document.getElementById('kpiI10Index').textContent = m.i10Index;
+      document.getElementById('kpiHIndexAdvice').textContent = m.total > 0
+        ? `Target H-Index: ${targetH} • Butuh +${m.neededForNextH} sitasi ke H-${m.nextH}`
+        : (state.isSyncing ? 'Menghitung metrik dari Google Sheets...' : 'Menunggu data dari Google Sheets');
+
+      // Smart H-Index Insight Box
+      const sortedByCit = [...state.journals].sort((a, b) => (Number(b.sitasi) || 0) - (Number(a.sitasi) || 0));
+      const candidateArt = sortedByCit[m.hIndex];
+      const insightEl = document.getElementById('hIndexInsightBox');
+
+      if (state.journals.length === 0) {
+        insightEl.innerHTML = state.isSyncing
+          ? `Sedang menarik data publikasi dari Google Spreadsheet...`
+          : `Data publikasi belum termuat. Pastikan URL Apps Script aktif agar analisis H-Index dihitung otomatis dari sheet <code>Monitoring_Jurnal</code>.`;
+      } else if (candidateArt) {
+        const gap = Math.max(0, m.nextH - (Number(candidateArt.sitasi) || 0));
+        const candTitle = isPlaceholderTitle(candidateArt.judul) ? `Naskah pada ${candidateArt.jurnal}` : candidateArt.judul;
+        insightEl.innerHTML = `
+          Saat ini <strong>H-Index = ${m.hIndex}</strong>${state.profile.targetHIndex ? ` (Target Roadmap: <strong>${targetH}</strong>)` : ''}.
+          Untuk naik ke <strong>H-Index ${m.nextH}</strong>, dibutuhkan minimal <strong>+${m.neededForNextH} sitasi</strong> strategis, terutama pada artikel peringkat ke-${m.nextH}:
+          <div class="mt-1.5 p-2 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-indigo-500/20 font-medium text-slate-800 dark:text-slate-200">
+            "${escapeHtml(candTitle)}" <span class="text-indigo-600 dark:text-indigo-400 font-bold">(${candidateArt.sitasi} sitasi, kurang ${gap} lagi)</span>
+          </div>
+        `;
+      } else {
+        insightEl.textContent = `H-Index saat ini ${m.hIndex}. Tambahkan sitasi publikasi terbaru untuk meningkatkan dampak akademik.`;
+      }
+
+      // Top 5 Cited Leaderboard
+      const top5 = sortedByCit.filter(j => !isPlaceholderTitle(j.judul) || j.sitasi > 0).slice(0, 5);
+      const topContainer = document.getElementById('topCitedContainer');
+      if (top5.length === 0) {
+        topContainer.innerHTML = `
+          <div class="p-8 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
+            ${state.isSyncing ? 'Memuat peringkat artikel tersitasi dari Google Sheets...' : 'Belum ada data publikasi yang dimuat dari Spreadsheet.'}
+          </div>
+        `;
+      } else {
+        const maxTopCit = Math.max(1, Number(top5[0].sitasi) || 1);
+        topContainer.innerHTML = top5.map((item, idx) => {
+          const pct = Math.min(100, Math.round(((Number(item.sitasi) || 0) / maxTopCit) * 100));
+          const rankColors = [
+            'bg-amber-500 text-white',
+            'bg-slate-400 text-white',
+            'bg-amber-700 text-white',
+            'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300',
+            'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+          ];
+          const dispTitle = isPlaceholderTitle(item.judul) ? `(Submission OJS — ${item.jurnal})` : item.judul;
+          return `
+            <div class="p-3 rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 hover:border-indigo-500/40 transition">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 ${rankColors[idx]}">${idx + 1}</span>
+                  <div class="min-w-0">
+                    ${item.link
+                      ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-indigo-500 hover:underline line-clamp-1" title="${escapeHtml(dispTitle)}">${escapeHtml(dispTitle)} ↗</a>`
+                      : `<p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white line-clamp-1" title="${escapeHtml(dispTitle)}">${escapeHtml(dispTitle)}</p>`}
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.jurnal)} (${item.tahun}) • ${escapeHtml(item.penulis)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-extrabold">${item.sitasi} sitasi</span>
+                  ${state.isAdmin ? `<button onclick="quickAdjustCitation('${escapeHtml(item.id)}', 1)" title="Tambah +1 Sitasi" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">+1</button>` : ''}
+                </div>
+              </div>
+              <div class="mt-2 w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Active Drafts Preview (prioritize items with titles first, then OJS submissions)
+      const activeList = state.journals
+        .filter(j => j.status !== 'Published')
+        .sort((a, b) => {
+          const aHasTitle = isPlaceholderTitle(a.judul) ? 1 : 0;
+          const bHasTitle = isPlaceholderTitle(b.judul) ? 1 : 0;
+          if (aHasTitle !== bHasTitle) return aHasTitle - bHasTitle;
+          return (Number(b.progres) || 0) - (Number(a.progres) || 0);
+        });
+
+      const activePreviewEl = document.getElementById('activeDraftsPreview');
+      if (state.journals.length === 0) {
+        activePreviewEl.innerHTML = `
+          <div class="p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
+            ${state.isSyncing ? 'Memuat daftar naskah aktif dari Google Sheets...' : 'Belum ada naskah yang dimuat dari Spreadsheet.'}
+          </div>
+        `;
+      } else if (activeList.length === 0) {
+        activePreviewEl.innerHTML = `
+          <div class="p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">
+            Seluruh naskah tercatat sudah Published!${state.isAdmin ? ' Klik <strong>+ Draft</strong> untuk memulai naskah baru.' : ''}
+          </div>
+        `;
+      } else {
+        activePreviewEl.innerHTML = activeList.slice(0, 4).map(item => {
+          const st = STATUS_STYLES[item.status] || STATUS_STYLES['Drafting'];
+          const hasRealTitle = !isPlaceholderTitle(item.judul);
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border ${st.badge}">${escapeHtml(item.status)} • ${escapeHtml(item.indeks)}</span>
+                    ${item.link ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20">Link OJS ↗</a>` : ''}
+                  </div>
+                  <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                    ${hasRealTitle ? escapeHtml(item.judul) : `<span class="italic text-slate-600 dark:text-slate-300">Submission OJS — ${escapeHtml(item.jurnal)}</span>`}
+                  </h4>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.jurnal)} • ${escapeHtml(item.penulis)}</p>
+                </div>
+                ${state.isAdmin ? `<button onclick="openJournalModal('${escapeHtml(item.id)}')" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-500 shrink-0" title="Edit Naskah"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">Progres: ${item.progres}%</span>
+                ${getDaysRemainingBadge(item.deadline, item.status)}
+              </div>
+              ${state.isAdmin ? `
+                <input type="range" min="0" max="100" step="5" value="${item.progres}"
+                  onchange="quickUpdateProgress('${escapeHtml(item.id)}', this.value)"
+                  class="w-full cursor-pointer" title="Geser untuk update progres langsung" />
+              ` : `
+                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full rounded-full bg-indigo-500" style="width:${item.progres}%"></div>
+                </div>
+              `}
+              ${item.catatan ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 italic">"${escapeHtml(item.catatan)}"</p>` : ''}
+            </div>
+          `;
+        }).join('') + (activeList.length > 4 ? `
+          <button onclick="filterActiveInTable()" class="w-full py-2 rounded-xl text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 transition">
+            Lihat Seluruh ${activeList.length} Naskah Aktif & Submission OJS →
+          </button>
+        ` : '');
+      }
+
+      // Roadmap Goals Preview
+      const goalsPreviewEl = document.getElementById('goalsOverviewPreview');
+      if (state.goals.length === 0) {
+        goalsPreviewEl.innerHTML = `
+          <div class="p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
+            ${state.isSyncing ? 'Memuat target Planning Goal dari Google Sheets...' : 'Belum ada data Planning Goal di sheet Roadmap_Goals.'}
+          </div>
+        `;
+      } else {
+        goalsPreviewEl.innerHTML = state.goals.slice(0, 4).map(g => {
+          const statusColor = g.status === 'Selesai'
+            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+            : (g.status === 'Berjalan' ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300' : 'bg-slate-500/15 text-slate-500 dark:text-slate-400');
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">${escapeHtml(g.periode)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusColor}">${escapeHtml(g.status)}</span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(g.target)}</p>
+                ${g.catatan ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(g.catatan)}</p>` : ''}
+              </div>
+              <span class="font-mono text-xs font-extrabold text-slate-700 dark:text-slate-300 shrink-0">${g.progres || 0}%</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== CHARTS (CHART.JS) ====================
+    function renderCharts() {
+      if (state.activeTab !== 'overview') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.25)';
+
+      // 1. Yearly Trend Data
+      const yearMap = {};
+      state.journals.forEach(j => {
+        const y = j.tahun || new Date().getFullYear();
+        if (!yearMap[y]) yearMap[y] = { pub: 0, cit: 0 };
+        yearMap[y].pub += 1;
+        yearMap[y].cit += (Number(j.sitasi) || 0);
+      });
+      const years = Object.keys(yearMap).sort();
+      const pubCounts = years.map(y => yearMap[y].pub);
+      const citCounts = years.map(y => yearMap[y].cit);
+
+      const ctxYearly = document.getElementById('chartYearly');
+      if (charts.yearly) charts.yearly.destroy();
+      charts.yearly = new Chart(ctxYearly, {
+        data: {
+          labels: years.length > 0 ? years : ['Menunggu Data'],
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Jumlah Naskah / Publikasi',
+              data: years.length > 0 ? pubCounts : [0],
+              backgroundColor: 'rgba(99, 102, 241, 0.78)',
+              borderColor: '#6366f1',
+              borderWidth: 1,
+              borderRadius: 8,
+              yAxisID: 'y'
+            },
+            {
+              type: 'line',
+              label: 'Akumulasi Sitasi Tahun Itu',
+              data: years.length > 0 ? citCounts : [0],
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.2)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              pointRadius: 4,
+              fill: true,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: textColor, font: { size: 11, weight: '600' } } }
+          },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              ticks: { color: textColor, precision: 0 },
+              grid: { color: gridColor }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              ticks: { color: '#10b981', precision: 0 },
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+
+      // 2. Status Distribution Doughnut
+      const statusCounts = {};
+      STATUS_ORDER.forEach(s => statusCounts[s] = 0);
+      state.journals.forEach(j => {
+        const s = j.status || 'Drafting';
+        statusCounts[s] = (statusCounts[s] || 0) + 1;
+      });
+      const activeStatuses = Object.keys(statusCounts).filter(s => statusCounts[s] > 0);
+      const hasStatusData = activeStatuses.length > 0;
+      const statusData = hasStatusData ? activeStatuses.map(s => statusCounts[s]) : [1];
+      const statusColors = hasStatusData
+        ? activeStatuses.map(s => (STATUS_STYLES[s] ? STATUS_STYLES[s].color : '#6366f1'))
+        : [isDark ? '#1e293b' : '#e2e8f0'];
+
+      const ctxStatus = document.getElementById('chartStatus');
+      if (charts.status) charts.status.destroy();
+      charts.status = new Chart(ctxStatus, {
+        type: 'doughnut',
+        data: {
+          labels: hasStatusData ? activeStatuses : ['Menunggu Data'],
+          datasets: [{
+            data: statusData,
+            backgroundColor: statusColors,
+            borderWidth: 2,
+            borderColor: isDark ? '#0f172a' : '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: hasStatusData }
+          }
+        }
+      });
+
+      // Custom Status Legend
+      const legendEl = document.getElementById('statusMiniLegend');
+      legendEl.innerHTML = STATUS_ORDER.map(s => {
+        const cnt = statusCounts[s] || 0;
+        const col = STATUS_STYLES[s] ? STATUS_STYLES[s].color : '#6366f1';
+        return `
+          <div class="flex items-center justify-between px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+            <span class="flex items-center gap-1.5 truncate">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>
+              <span class="truncate text-slate-600 dark:text-slate-300">${escapeHtml(s)}</span>
+            </span>
+            <strong class="font-mono text-slate-900 dark:text-white">${cnt}</strong>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Category / Accreditation Horizontal Bar
+      const catMap = {};
+      state.journals.forEach(j => {
+        const c = j.indeks || 'Lainnya';
+        catMap[c] = (catMap[c] || 0) + 1;
+      });
+      const catLabels = Object.keys(catMap).sort((a, b) => catMap[b] - catMap[a]);
+      const catValues = catLabels.map(k => catMap[k]);
+
+      const ctxCat = document.getElementById('chartCategory');
+      if (charts.category) charts.category.destroy();
+      charts.category = new Chart(ctxCat, {
+        type: 'bar',
+        data: {
+          labels: catLabels.length > 0 ? catLabels : ['Menunggu Data'],
+          datasets: [{
+            label: 'Jumlah Karya',
+            data: catLabels.length > 0 ? catValues : [0],
+            backgroundColor: ['#8b5cf6', '#6366f1', '#10b981', '#f59e0b', '#0ea5e9', '#ec4899', '#14b8a6', '#f43f5e'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // ==================== TAB 2: JOURNAL TABLE ====================
+    function populateFilterOptions() {
+      const yearSelect = document.getElementById('filterYear');
+      const curYear = yearSelect.value || 'ALL';
+      const years = [...new Set(state.journals.map(j => j.tahun).filter(Boolean))].sort((a, b) => b - a);
+      yearSelect.innerHTML = `<option value="ALL">Semua Tahun</option>` +
+        years.map(y => `<option value="${y}">${y}</option>`).join('');
+      if (years.map(String).includes(curYear)) yearSelect.value = curYear;
+
+      const indeksSelect = document.getElementById('filterIndeks');
+      const curIndeks = indeksSelect.value || 'ALL';
+      const indeksList = [...new Set(state.journals.map(j => j.indeks).filter(Boolean))].sort();
+      indeksSelect.innerHTML = `<option value="ALL">Semua Indeks</option>` +
+        indeksList.map(i => `<option value="${escapeHtml(i)}">${escapeHtml(i)}</option>`).join('');
+      if (indeksList.includes(curIndeks)) indeksSelect.value = curIndeks;
+    }
+
+    function filterActiveInTable() {
+      switchTab('journals');
+      document.getElementById('filterStatus').value = 'ACTIVE';
+      renderJournalTable();
+    }
+
+    function setSortAndRender(sortKey) {
+      document.getElementById('sortSelect').value = sortKey;
+      renderJournalTable();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterStatus').value = 'ALL';
+      document.getElementById('filterYear').value = 'ALL';
+      document.getElementById('filterIndeks').value = 'ALL';
+      document.getElementById('sortSelect').value = 'no_asc';
+      renderJournalTable();
+    }
+
+    function renderJournalTable() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const fStatus = document.getElementById('filterStatus').value;
+      const fYear = document.getElementById('filterYear').value;
+      const fIndeks = document.getElementById('filterIndeks').value;
+      const sortBy = document.getElementById('sortSelect').value;
+
+      let filtered = state.journals.filter(j => {
+        if (fStatus === 'ACTIVE' && j.status === 'Published') return false;
+        if (fStatus !== 'ALL' && fStatus !== 'ACTIVE' && j.status !== fStatus) return false;
+        if (fYear !== 'ALL' && String(j.tahun) !== String(fYear)) return false;
+        if (fIndeks !== 'ALL' && j.indeks !== fIndeks) return false;
+        if (q) {
+          const hay = `${j.judul} ${j.jurnal} ${j.penulis} ${j.catatan} ${j.indeks} ${j.link}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'sitasi_desc') return (Number(b.sitasi) || 0) - (Number(a.sitasi) || 0);
+        if (sortBy === 'tahun_desc') return (Number(b.tahun) || 0) - (Number(a.tahun) || 0);
+        if (sortBy === 'progres_asc') return (Number(a.progres) || 0) - (Number(b.progres) || 0);
+        if (sortBy === 'active_first') {
+          const aAct = a.status !== 'Published' ? 0 : 1;
+          const bAct = b.status !== 'Published' ? 0 : 1;
+          if (aAct !== bAct) return aAct - bAct;
+        }
+        return (Number(a.no) || 0) - (Number(b.no) || 0);
+      });
+
+      document.getElementById('tableFilterSummary').textContent =
+        `Menampilkan ${filtered.length} dari ${state.journals.length} total publikasi & naskah`;
+
+      const tbody = document.getElementById('journalTableBody');
+      if (filtered.length === 0) {
+        const emptyText = state.isSyncing
+          ? 'Sedang menarik data dari Google Spreadsheet...'
+          : (state.journals.length === 0
+              ? 'Belum ada data jurnal yang dimuat dari Google Spreadsheet.'
+              : 'Tidak ada data jurnal yang cocok dengan pencarian/filter saat ini.');
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${state.isAdmin ? 8 : 7}" class="py-10 text-center text-slate-500 dark:text-slate-400">
+              ${emptyText}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const st = STATUS_STYLES[item.status] || STATUS_STYLES['Drafting'];
+        const progColor = item.progres >= 100 ? 'bg-emerald-500' : (item.progres >= 50 ? 'bg-indigo-500' : 'bg-amber-500');
+        const placeholder = isPlaceholderTitle(item.judul);
+
+        let titleHtml = '';
+        if (placeholder) {
+          titleHtml = `<span class="italic font-medium text-slate-400 dark:text-slate-500">Judul menyusul (${escapeHtml(item.status)})</span>`;
+        } else if (item.link) {
+          titleHtml = `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="hover:text-indigo-500 hover:underline">${escapeHtml(item.judul)} ↗</a>`;
+        } else {
+          titleHtml = escapeHtml(item.judul);
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition align-top">
+            <td class="py-3.5 px-4 text-center font-mono font-bold text-slate-400">${item.no}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-900 dark:text-white leading-snug">
+                ${titleHtml}
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1.5">
+                <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>${escapeHtml(item.penulis)}</span>
+              </div>
+              ${item.catatan ? `<div class="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1 rounded-lg inline-block">${escapeHtml(item.catatan)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.jurnal)}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Vol/Hal: ${escapeHtml(item.vol || '-')}</div>
+              ${item.link ? `
+                <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener"
+                  class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 transition">
+                  <span>Buka Link / OJS</span>
+                  <span>↗</span>
+                </a>
+              ` : ''}
+            </td>
+            <td class="py-3.5 px-3 whitespace-nowrap">
+              <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                ${escapeHtml(item.indeks)}
+              </span>
+              <div class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 mt-1">Tahun ${item.tahun}</div>
+            </td>
+            <td class="py-3.5 px-3 whitespace-nowrap">
+              <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold border ${st.badge}">
+                ${escapeHtml(item.status)}
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-mono font-bold">${item.progres}%</span>
+                ${getDaysRemainingBadge(item.deadline, item.status)}
+              </div>
+              ${state.isAdmin ? `
+                <input type="range" min="0" max="100" step="5" value="${item.progres}"
+                  onchange="quickUpdateProgress('${escapeHtml(item.id)}', this.value)"
+                  class="w-full cursor-pointer" title="Geser untuk ubah progres cepat" />
+              ` : `
+                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full rounded-full ${progColor}" style="width:${item.progres}%"></div>
+                </div>
+              `}
+            </td>
+            <td class="py-3.5 px-3 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                ${state.isAdmin ? `<button onclick="quickAdjustCitation('${escapeHtml(item.id)}', -1)" class="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs">-</button>` : ''}
+                <span class="px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold ${item.sitasi > 0 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">
+                  ${item.sitasi}
+                </span>
+                ${state.isAdmin ? `<button onclick="quickAdjustCitation('${escapeHtml(item.id)}', 1)" class="w-6 h-6 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/30 font-bold text-xs">+</button>` : ''}
+              </div>
+            </td>
+            ${state.isAdmin ? `
+              <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button onclick="openJournalModal('${escapeHtml(item.id)}')" title="Edit Detail"
+                    class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 transition">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="deleteJournalItem('${escapeHtml(item.id)}')" title="Hapus Data"
+                    class="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </td>
+            ` : ''}
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // ==================== TAB 3: KANBAN BOARD ====================
+    function renderKanban() {
+      const columns = [
+        { key: 'Perencanaan', title: '📝 Perencanaan', statuses: ['Perencanaan'], accent: 'border-slate-400' },
+        { key: 'Drafting', title: '✍️ Drafting', statuses: ['Drafting'], accent: 'border-amber-500' },
+        { key: 'ReviewSubmitted', title: '🔍 Review & Submit', statuses: ['Review', 'Submitted'], accent: 'border-sky-500' },
+        { key: 'RevisiAccepted', title: '🛠️ Revisi & Accepted', statuses: ['Revisi', 'Accepted'], accent: 'border-purple-500' },
+        { key: 'Published', title: '✅ Published', statuses: ['Published'], accent: 'border-emerald-500' }
+      ];
+
+      const board = document.getElementById('kanbanBoard');
+      board.innerHTML = columns.map(col => {
+        const items = state.journals
+          .filter(j => col.statuses.includes(j.status))
+          .sort((a, b) => (Number(b.tahun) || 0) - (Number(a.tahun) || 0));
+
+        const shownItems = col.key === 'Published' ? items.slice(0, 10) : items;
+
+        return `
+          <div class="rounded-2xl bg-white dark:bg-slate-900/80 border-t-4 ${col.accent} border-x border-b border-slate-200/80 dark:border-slate-800 shadow-sm p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">${col.title}</h3>
+              <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${items.length}</span>
+            </div>
+            <div class="space-y-2.5 max-h-[560px] overflow-y-auto custom-scrollbar pr-0.5">
+              ${shownItems.length === 0 ? `
+                <div class="p-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">
+                  Belum ada naskah
+                </div>
+              ` : shownItems.map(item => {
+                const placeholder = isPlaceholderTitle(item.judul);
+                const cardTitle = placeholder ? item.jurnal : item.judul;
+                return `
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 space-y-2 hover:border-indigo-500/40 transition">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">${escapeHtml(item.status)} • ${escapeHtml(item.indeks)}</span>
+                      <span class="text-[11px] font-mono font-bold text-slate-500">${item.progres}%</span>
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-900 dark:text-white leading-snug line-clamp-2" title="${escapeHtml(cardTitle)}">
+                      ${escapeHtml(cardTitle)}
+                    </h4>
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                      <span class="truncate">${placeholder ? `Penulis: ${escapeHtml(item.penulis)}` : escapeHtml(item.jurnal)}</span>
+                      ${item.link ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="shrink-0 font-bold text-indigo-600 dark:text-indigo-400 hover:underline">OJS ↗</a>` : ''}
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                      <div class="h-full rounded-full ${item.status === 'Published' ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${item.progres}%"></div>
+                    </div>
+                    ${state.isAdmin ? `
+                      <div class="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-700/60 text-[11px]">
+                        <button onclick="shiftJournalStage('${escapeHtml(item.id)}', -1)" class="px-2 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-bold" title="Mundurkan Tahap">◀</button>
+                        <button onclick="openJournalModal('${escapeHtml(item.id)}')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Edit</button>
+                        <button onclick="shiftJournalStage('${escapeHtml(item.id)}', 1)" class="px-2 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-bold" title="Majukan Tahap">▶</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+              ${col.key === 'Published' && items.length > 10 ? `
+                <button onclick="switchTab('journals'); document.getElementById('filterStatus').value='Published'; renderJournalTable();" class="w-full py-2 rounded-xl text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 transition">
+                  Lihat Seluruh ${items.length} Publikasi →
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== TAB 4: ROADMAP GOALS ====================
+    function renderGoals() {
+      const grid = document.getElementById('goalsGridContainer');
+      if (state.goals.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 p-10 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-sm text-slate-500">
+            ${state.isSyncing ? 'Memuat target Planning Goal dari Google Sheets...' : `Belum ada target di sheet <code>Roadmap_Goals</code>.${state.isAdmin ? ' Klik <strong>Tambah Target Baru</strong> untuk membuat roadmap publikasi.' : ''}`}
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = state.goals.map(g => {
+        const prioBadge = g.prioritas === 'Tinggi'
+          ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30'
+          : (g.prioritas === 'Sedang' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30' : 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30');
+
+        const stBadge = g.status === 'Selesai'
+          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+          : (g.status === 'Berjalan' ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300' : 'bg-slate-500/15 text-slate-600 dark:text-slate-300');
+
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  🗓️ ${escapeHtml(g.periode)}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${prioBadge}">Prioritas ${escapeHtml(g.prioritas)}</span>
+                  ${state.isAdmin ? `
+                    <button onclick="cycleGoalStatus('${escapeHtml(g.id)}')" title="Klik untuk ganti status cepat"
+                      class="px-2.5 py-0.5 rounded-full text-[11px] font-bold cursor-pointer hover:opacity-80 ${stBadge}">
+                      ${escapeHtml(g.status)} ↻
+                    </button>
+                  ` : `
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${stBadge}">${escapeHtml(g.status)}</span>
+                  `}
+                </div>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug">
+                ${escapeHtml(g.target)}
+              </h3>
+              ${g.catatan ? `<p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl">${escapeHtml(g.catatan)}</p>` : ''}
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500 dark:text-slate-400 font-semibold">Capaian Target</span>
+                <span class="font-mono font-extrabold text-emerald-600 dark:text-emerald-400">${g.progres || 0}%</span>
+              </div>
+              ${state.isAdmin ? `
+                <input type="range" min="0" max="100" step="5" value="${g.progres || 0}"
+                  onchange="quickUpdateGoalProgress('${escapeHtml(g.id)}', this.value)"
+                  class="w-full cursor-pointer" />
+              ` : `
+                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full rounded-full bg-emerald-500" style="width:${g.progres || 0}%"></div>
+                </div>
+              `}
+              ${state.isAdmin ? `
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button onclick="openGoalModal('${escapeHtml(g.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Edit</span>
+                  </button>
+                  <button onclick="deleteGoalItem('${escapeHtml(g.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus</span>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderProfileHeader();
+      renderOverview();
+      renderJournalTable();
+      renderKanban();
+      renderGoals();
+      renderCharts();
+      lucide.createIcons();
+    }
+
+    // ==================== CRUD ACTIONS (JOURNALS & GOALS — ADMIN ONLY) ====================
+    function openJournalModal(editId = null, defaultStatus = 'Drafting') {
+      if (!state.isAdmin) return;
+      const isEdit = Boolean(editId);
+      const item = isEdit ? state.journals.find(j => j.id === editId) : null;
+
+      document.getElementById('modalJournalTitle').textContent = isEdit
+        ? 'Edit Data Jurnal / Naskah'
+        : 'Tambah Jurnal / Naskah Baru';
+
+      const nextNo = state.journals.length > 0
+        ? Math.max(...state.journals.map(j => Number(j.no) || 0)) + 1
+        : 1;
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      document.getElementById('jFormId').value = item ? item.id : '';
+      document.getElementById('jFormNo').value = item ? item.no : nextNo;
+      document.getElementById('jFormJudul').value = item ? item.judul : '';
+      document.getElementById('jFormJurnal').value = item ? item.jurnal : '';
+      document.getElementById('jFormVol').value = item ? (item.vol || '-') : '-';
+      document.getElementById('jFormIndeks').value = item ? item.indeks : 'SINTA 2';
+      document.getElementById('jFormPenulis').value = item ? item.penulis : (state.profile.nama || '');
+      document.getElementById('jFormStatus').value = item ? item.status : defaultStatus;
+      document.getElementById('jFormTahun').value = item ? item.tahun : new Date().getFullYear();
+      document.getElementById('jFormSitasi').value = item ? item.sitasi : 0;
+
+      const progVal = item ? item.progres : (defaultStatus === 'Published' ? 100 : 20);
+      document.getElementById('jFormProgres').value = progVal;
+      document.getElementById('jFormProgresLabel').textContent = progVal + '%';
+
+      document.getElementById('jFormTglMulai').value = item ? normalizeDateStr(item.tglMulai) : todayStr;
+      document.getElementById('jFormDeadline').value = item ? normalizeDateStr(item.deadline) : '';
+      document.getElementById('jFormLink').value = item ? (item.link || '') : '';
+      document.getElementById('jFormCatatan').value = item ? (item.catatan || '') : '';
+
+      openModal('modalJournal');
+    }
+
+    function handleStatusAutoProgress() {
+      if (!state.isAdmin) return;
+      const st = document.getElementById('jFormStatus').value;
+      const slider = document.getElementById('jFormProgres');
+      const label = document.getElementById('jFormProgresLabel');
+      const mapDefaults = {
+        'Perencanaan': 10,
+        'Drafting': 35,
+        'Review': 60,
+        'Submitted': 75,
+        'Revisi': 85,
+        'Accepted': 95,
+        'Published': 100
+      };
+      if (mapDefaults[st] !== undefined) {
+        slider.value = mapDefaults[st];
+        label.textContent = mapDefaults[st] + '%';
+      }
+    }
+
+    async function saveJournalForm(e) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+      const existingId = document.getElementById('jFormId').value;
+      const id = existingId || ('JRN-' + Date.now().toString().slice(-6));
+
+      const item = {
+        id,
+        no: Number(document.getElementById('jFormNo').value) || 1,
+        judul: document.getElementById('jFormJudul').value.trim() || '-',
+        jurnal: document.getElementById('jFormJurnal').value.trim(),
+        vol: document.getElementById('jFormVol').value.trim() || '-',
+        indeks: document.getElementById('jFormIndeks').value.trim() || 'Jurnal Ilmiah',
+        penulis: document.getElementById('jFormPenulis').value.trim() || '-',
+        status: document.getElementById('jFormStatus').value,
+        progres: Number(document.getElementById('jFormProgres').value) || 0,
+        tahun: Number(document.getElementById('jFormTahun').value) || new Date().getFullYear(),
+        tglMulai: document.getElementById('jFormTglMulai').value,
+        deadline: document.getElementById('jFormDeadline').value,
+        sitasi: Math.max(0, Number(document.getElementById('jFormSitasi').value) || 0),
+        catatan: document.getElementById('jFormCatatan').value.trim(),
+        link: document.getElementById('jFormLink').value.trim()
+      };
+
+      const idx = state.journals.findIndex(j => j.id === id);
+      if (idx >= 0) state.journals[idx] = item;
+      else state.journals.push(item);
+
+      persistLocalState();
+      populateFilterOptions();
+      closeModal('modalJournal');
+      renderAll();
+
+      try {
+        const res = await postToCloud('saveJournal', { item });
+        showToast(res.localOnly ? 'Disimpan di cache browser (URL belum terhubung).' : 'Jurnal berhasil disimpan ke Google Spreadsheet!', 'success');
+      } catch (err) {
+        showToast('Tersimpan lokal, gagal sinkron Cloud: ' + err.message, 'warning');
+      }
+    }
+
+    async function quickUpdateProgress(id, newProg) {
+      if (!state.isAdmin) return;
+      const item = state.journals.find(j => j.id === id);
+      if (!item) return;
+      item.progres = Number(newProg) || 0;
+      if (item.progres === 100 && item.status !== 'Published') {
+        if (confirm('Progres mencapai 100%! Ubah status naskah menjadi "Published"?')) {
+          item.status = 'Published';
+        }
+      }
+      persistLocalState();
+      renderAll();
+      try {
+        await postToCloud('saveJournal', { item });
+        showToast(`Progres diperbarui menjadi ${item.progres}%`, 'success');
+      } catch (err) {
+        showToast('Progres tersimpan lokal: ' + err.message, 'warning');
+      }
+    }
+
+    async function quickAdjustCitation(id, delta) {
+      if (!state.isAdmin) return;
+      const item = state.journals.find(j => j.id === id);
+      if (!item) return;
+      item.sitasi = Math.max(0, (Number(item.sitasi) || 0) + delta);
+      persistLocalState();
+      renderAll();
+      try {
+        await postToCloud('saveJournal', { item });
+        showToast(`Sitasi diperbarui menjadi ${item.sitasi}`, 'success');
+      } catch (err) {
+        showToast('Sitasi tersimpan lokal: ' + err.message, 'warning');
+      }
+    }
+
+    async function shiftJournalStage(id, direction) {
+      if (!state.isAdmin) return;
+      const item = state.journals.find(j => j.id === id);
+      if (!item) return;
+      const curIdx = STATUS_ORDER.indexOf(item.status);
+      const nextIdx = Math.min(STATUS_ORDER.length - 1, Math.max(0, (curIdx === -1 ? 1 : curIdx) + direction));
+      item.status = STATUS_ORDER[nextIdx];
+      const autoProg = { 'Perencanaan': 10, 'Drafting': 35, 'Review': 60, 'Submitted': 75, 'Revisi': 85, 'Accepted': 95, 'Published': 100 };
+      item.progres = autoProg[item.status] ?? item.progres;
+
+      persistLocalState();
+      renderAll();
+      try {
+        await postToCloud('saveJournal', { item });
+        showToast(`Tahap diubah ke "${item.status}" (${item.progres}%)`, 'success');
+      } catch (err) {
+        showToast('Tersimpan lokal: ' + err.message, 'warning');
+      }
+    }
+
+    async function deleteJournalItem(id) {
+      if (!state.isAdmin) return;
+      const item = state.journals.find(j => j.id === id);
+      if (!item) return;
+      const label = isPlaceholderTitle(item.judul) ? item.jurnal : item.judul;
+      if (!confirm(`Hapus data jurnal "${label}" dari Spreadsheet?`)) return;
+
+      state.journals = state.journals.filter(j => j.id !== id);
+      persistLocalState();
+      populateFilterOptions();
+      renderAll();
+
+      try {
+        await postToCloud('deleteJournal', { id });
+        showToast('Data jurnal berhasil dihapus dari Spreadsheet.', 'info');
+      } catch (err) {
+        showToast('Dihapus lokal, gagal hapus di Cloud: ' + err.message, 'warning');
+      }
+    }
+
+    // ==================== GOALS CRUD (ADMIN ONLY) ====================
+    function openGoalModal(editId = null) {
+      if (!state.isAdmin) return;
+      const item = editId ? state.goals.find(g => g.id === editId) : null;
+      document.getElementById('modalGoalTitle').textContent = item ? 'Edit Target Planning Goal' : 'Tambah Target Planning Goal';
+      document.getElementById('gFormId').value = item ? item.id : '';
+      document.getElementById('gFormPeriode').value = item ? item.periode : '';
+      document.getElementById('gFormTarget').value = item ? item.target : '';
+      document.getElementById('gFormPrioritas').value = item ? item.prioritas : 'Tinggi';
+      document.getElementById('gFormStatus').value = item ? item.status : 'Berjalan';
+      const prog = item ? (item.progres || 0) : 25;
+      document.getElementById('gFormProgres').value = prog;
+      document.getElementById('gFormProgresLabel').textContent = prog + '%';
+      document.getElementById('gFormCatatan').value = item ? (item.catatan || '') : '';
+      openModal('modalGoal');
+    }
+
+    function handleGoalStatusChange() {
+      if (!state.isAdmin) return;
+      const st = document.getElementById('gFormStatus').value;
+      const slider = document.getElementById('gFormProgres');
+      const label = document.getElementById('gFormProgresLabel');
+      if (st === 'Selesai') { slider.value = 100; label.textContent = '100%'; }
+      else if (st === 'Belum Mulai') { slider.value = 0; label.textContent = '0%'; }
+      else if (Number(slider.value) === 0 || Number(slider.value) === 100) { slider.value = 45; label.textContent = '45%'; }
+    }
+
+    async function saveGoalForm(e) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+      const existingId = document.getElementById('gFormId').value;
+      const id = existingId || ('GOAL-' + Date.now().toString().slice(-5));
+      const item = {
+        id,
+        periode: document.getElementById('gFormPeriode').value.trim(),
+        target: document.getElementById('gFormTarget').value.trim(),
+        prioritas: document.getElementById('gFormPrioritas').value,
+        status: document.getElementById('gFormStatus').value,
+        progres: Number(document.getElementById('gFormProgres').value) || 0,
+        catatan: document.getElementById('gFormCatatan').value.trim()
+      };
+
+      const idx = state.goals.findIndex(g => g.id === id);
+      if (idx >= 0) state.goals[idx] = item;
+      else state.goals.push(item);
+
+      persistLocalState();
+      closeModal('modalGoal');
+      renderAll();
+
+      try {
+        await postToCloud('saveGoal', { item });
+        showToast('Target Planning Goal berhasil disimpan ke Spreadsheet!', 'success');
+      } catch (err) {
+        showToast('Target disimpan lokal: ' + err.message, 'warning');
+      }
+    }
+
+    async function cycleGoalStatus(id) {
+      if (!state.isAdmin) return;
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      const order = ['Belum Mulai', 'Berjalan', 'Selesai'];
+      const next = order[(order.indexOf(g.status) + 1) % order.length];
+      g.status = next;
+      if (next === 'Selesai') g.progres = 100;
+      else if (next === 'Belum Mulai') g.progres = 0;
+      else if (g.progres === 0 || g.progres === 100) g.progres = 50;
+
+      persistLocalState();
+      renderAll();
+      try {
+        await postToCloud('saveGoal', { item: g });
+        showToast(`Status Goal diubah ke "${next}"`, 'success');
+      } catch (err) {}
+    }
+
+    async function quickUpdateGoalProgress(id, val) {
+      if (!state.isAdmin) return;
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      g.progres = Number(val) || 0;
+      if (g.progres === 100) g.status = 'Selesai';
+      else if (g.progres > 0 && g.status === 'Belum Mulai') g.status = 'Berjalan';
+      persistLocalState();
+      renderAll();
+      try {
+        await postToCloud('saveGoal', { item: g });
+        showToast(`Capaian Goal diperbarui (${g.progres}%)`, 'success');
+      } catch (err) {}
+    }
+
+    async function deleteGoalItem(id) {
+      if (!state.isAdmin) return;
+      if (!confirm('Hapus target Planning Goal ini dari Spreadsheet?')) return;
+      state.goals = state.goals.filter(g => g.id !== id);
+      persistLocalState();
+      renderAll();
+      try {
+        await postToCloud('deleteGoal', { id });
+        showToast('Target Goal dihapus.', 'info');
+      } catch (err) {}
+    }
+
+    // ==================== PROFILE & BACKUP ====================
+    async function saveProfileSettings() {
+      if (!state.isAdmin) return;
+      state.profile = {
+        ...state.profile,
+        nama: document.getElementById('profNama').value.trim(),
+        afiliasi: document.getElementById('profAfiliasi').value.trim(),
+        subjudul: document.getElementById('profSubjudul').value.trim(),
+        scholarUrl: document.getElementById('profScholar').value.trim(),
+        sintaUrl: document.getElementById('profSinta').value.trim(),
+        orcidUrl: document.getElementById('profOrcid').value.trim(),
+        targetHIndex: Number(document.getElementById('profTargetH').value) || 6
+      };
+      persistLocalState();
+      renderAll();
+      try {
+        await postToCloud('saveProfile', { profile: state.profile });
+        showToast('Profil Dashboard berhasil disimpan ke Google Spreadsheet!', 'success');
+      } catch (err) {
+        showToast('Profil tersimpan lokal: ' + err.message, 'warning');
+      }
+    }
+
+    function exportCSV() {
+      if (state.journals.length === 0) {
+        showToast('Belum ada data jurnal untuk diunduh.', 'warning');
+        return;
+      }
+      const headers = ['id', 'no', 'judul', 'jurnal', 'vol', 'indeks', 'penulis', 'status', 'progres', 'tahun', 'tglMulai', 'deadline', 'sitasi', 'catatan', 'link'];
+      const rows = state.journals.map(j => [
+        j.id, j.no, j.judul, j.jurnal, j.vol, j.indeks, j.penulis, j.status, j.progres, j.tahun, j.tglMulai, j.deadline, j.sitasi, j.catatan, j.link
+      ]);
+      const csvContent = '\uFEFF' + [headers, ...rows]
+        .map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Monitoring_Jurnal_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast('File CSV berhasil diunduh!', 'success');
+    }
+
+    function downloadBackupJSON() {
+      if (!state.isAdmin) return;
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        profile: state.profile,
+        journals: state.journals,
+        goals: state.goals
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Backup_DB_OJS_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Backup JSON berhasil diunduh!', 'success');
+    }
+
+    function importBackupJSON(event) {
+      if (!state.isAdmin) {
+        event.target.value = '';
+        return;
+      }
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.journals)) throw new Error('Format file JSON tidak valid.');
+          state.journals = parsed.journals.map((x, i) => normalizeJournalRow(x, i)).filter(Boolean);
+          if (Array.isArray(parsed.goals)) {
+            state.goals = parsed.goals.map((x, i) => normalizeGoalRow(x, i)).filter(Boolean);
+          }
+          if (parsed.profile) state.profile = normalizeProfileObj(parsed.profile);
+          persistLocalState();
+          populateFilterOptions();
+          renderAll();
+          showToast(`Berhasil memuat ${state.journals.length} data jurnal ke tampilan! Klik "Upload Data Tampilan ke Sheets" jika ingin menyimpannya ke Spreadsheet.`, 'success');
+        } catch (err) {
+          showToast('Gagal membaca file JSON: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    async function clearLocalCacheAndResync() {
+      if (!state.isAdmin) return;
+      if (!confirm('Bersihkan seluruh cache lokal browser dan tarik ulang data terbaru langsung dari Google Spreadsheet?')) return;
+      localStorage.removeItem(STORAGE_KEYS.JOURNALS);
+      localStorage.removeItem(STORAGE_KEYS.GOALS);
+      localStorage.removeItem(STORAGE_KEYS.PROFILE);
+      state.journals = [];
+      state.goals = [];
+      state.profile = { ...EMPTY_PROFILE };
+      populateFilterOptions();
+      renderAll();
+      await refreshFromCloud(true);
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadLocalState();
+      populateFilterOptions();
+      updateAuthUI();
+      switchTab('overview');
+      renderAll();
+
+      if (state.gasUrl) {
+        refreshFromCloud(false);
+      } else {
+        updateSyncUI('local');
+      }
+    });
+  </script>
+</body>
+</html>
