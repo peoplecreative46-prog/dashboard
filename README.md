@@ -63,7 +63,7 @@ Agar dashboard otomatis terhubung ke Google Sheets saat dibuka dari HP maupun la
 ## ⚡ Langkah 3: Inisialisasi 54 Data Awal ke Google Sheets (1 Klik!)
 
 Saat website dashboard pertama kali dibuka:
-1. Klik tombol **Login Admin** di pojok kanan atas (`ahmad` / `admin123`).
+1. Klik tombol **Login Admin** di pojok kanan atas (`🫰🏻` / `🫰🏻`).
 2. Klik ikon **⚙️ (Pengaturan)** di pojok kanan atas.
 3. Pastikan **URL Web App Google Apps Script** sudah terisi, lalu klik tombol hijau **"Upload Seluruh Data Saat Ini ke Google Sheets"**.
 4. Selesai! Google Sheets Anda akan otomatis membuat tab `Monitoring_Jurnal`, `Roadmap_Goals`, dan `Profil_Dashboard` lengkap dengan ke-54 artikel dan 4 target Planning Goal Anda.
